@@ -4,7 +4,7 @@ A local Moodle plugin for monitoring course activity, assessments, student inact
 
 **Release:** 1.3.0 · **Languages:** English and Portuguese
 
-[Installation](#installation) · [Reports](#reports) · [Compatibility and testing](#compatibility-and-testing) · [Português](README_PT.md)
+[Installation](#installation) · [Reports](#reports) · [Marketplace review](#marketplace-review-mmr-402) · [Compatibility and testing](#compatibility-and-testing) · [Português](README_PT.md)
 
 ## Reports
 
@@ -49,18 +49,28 @@ Use **Settings** to manage teacher scoring, institution details, logos and repor
 
 Review role permissions before granting access to reports containing personal data. See the [privacy documentation](PRIVACY.md).
 
+## Marketplace review (MMR-402)
+
+Version 1.3.0 addresses feedback on the original 1.0.0 submission:
+
+- **Templates, JavaScript and CSS:** The main report screens use Mustache templates and AMD modules. Static inline styles moved to plugin stylesheets, and report styles are scoped to reduce conflicts with Moodle themes. Some dynamic report rows are still generated in JavaScript.
+- **Configuration and AJAX:** Configuration uses Moodle APIs instead of direct access to `config_plugins`. The main reports and attendance availability checks use Moodle external services for AJAX requests.
+- **Logs and performance:** The Teachers report and the scheduled access index use Moodle's standard log reader in bounded batches. A direct single-row lookup remains during privacy erasure to prevent deleted access summaries from being rebuilt from existing logs.
+- **Component and documentation:** The component remains `local_mulima_analytics`. The Portuguese code comments identified in the review were translated into English, and the release documentation was updated.
+
 ## Compatibility and testing
 
 | Item | Details |
 | --- | --- |
 | Component | `local_mulima_analytics` |
-| Internal version | `2026110418` |
-| Minimum declared Moodle version | 4.0 (`2022041900`) |
-| Manually tested Moodle build | 5.2.3+ (Build 20260916) |
+| Internal version | `2026110420` |
+| Minimum declared Moodle version | 4.5 (`2024100700`) |
+| Moodle version tested with plugin build `2026110420` | 4.5 |
+| Moodle build tested with plugin build `2026110418` | 5.2.3+ (Build 20260916) |
 
-On the Moodle build listed above, the **1.3.0 ZIP** passed clean installation, upgrade without uninstalling, and checks of the main reports and exports. The scheduled access indexing task ran successfully.
+On Moodle 5.2.3+ (Build 20260916), the **1.3.0 ZIP (build 2026110418)** passed clean installation, upgrade without uninstalling, and checks of the main reports and exports. The scheduled access indexing task ran successfully.
 
-Automated checks passed for ZIP integrity, English and Portuguese localisation, privacy, access indexing and attendance services. The declared minimum is separate from the manually tested build. See [TESTING.md](TESTING.md) and the [1.3.0 release notes](RELEASE_1.3.0.md).
+Automated checks on build `2026110418` passed for localisation, privacy, access indexing and attendance services. ZIP integrity and the Moodle 4.5 minimum were verified for build `2026110420`. The maintainer confirmed that build `2026110420` was tested and worked as expected on Moodle 4.5. See [TESTING.md](TESTING.md) and the [1.3.0 release notes](RELEASE_1.3.0.md).
 
 ## Licence and support
 
