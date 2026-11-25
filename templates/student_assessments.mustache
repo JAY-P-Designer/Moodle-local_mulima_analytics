@@ -1,0 +1,32 @@
+{{!
+ @template local_mulima_analytics/student_assessments
+ Authorized student assessment groups. All text and URLs are escaped.
+ metrics has value/label/tone; groups has label/tone/count/rows.
+}}
+{{!
+    @template local_mulima_analytics/student_assessments
+
+    Students of one assessment grouped by grading state.
+
+    Context variables are the localised labels and data prepared by the page script.
+
+    Example context (json):
+    {}
+}}
+<div id="relatorio-die-detail" class="la-course-detail la-student-detail">
+<a href="{{backurl}}" class="bk"><i class="fa fa-arrow-left"></i> {{backlabel}}</a>
+<div class="la-detail-heading"><h2>{{itemname}}</h2><div class="la-detail-subtitle">{{coursename}}</div><span class="ty">{{typename}} &middot; {{maximumlabel}}</span></div>
+<div class="ss">{{#metrics}}
+<div><div class="ss-v {{tone}}">{{value}}</div><div class="ss-l">{{label}}</div></div>
+{{/metrics}}</div>
+{{#groups}}
+<section class="sg la-detail-panel" aria-labelledby="student-group-{{tone}}">
+<h3 class="sg-h {{tone}}" id="student-group-{{tone}}">{{label}} <span class="sg-cnt">{{count}}</span></h3>
+<div class="la-student-scroll" role="region" aria-labelledby="student-group-{{tone}}" tabindex="0">
+<table><thead><tr><th>#</th><th>{{studentlabel}}</th><th>{{emaillabel}}</th></tr></thead><tbody>
+{{#rows}}<tr><td class="student-row-index">{{index}}</td><td><span class="sg-name">{{name}}</span></td><td class="sg-email">{{email}}</td></tr>{{/rows}}
+</tbody></table></div>
+</section>
+{{/groups}}
+{{#empty}}<div class="sg-empty">{{emptylabel}}</div>{{/empty}}
+</div>

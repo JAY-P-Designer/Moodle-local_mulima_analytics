@@ -1,0 +1,57 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_mulima_analytics/coverage_activity_rows
+
+    Assessment rows of one course in the assessment coverage report.
+
+    Example context (json):
+    {
+        "rows": [{
+            "index": 1, "itemid": 8, "name": "Test 1", "planclass": "cb-ok", "planlabel": "Inside the plan",
+            "gradecategory": "Plan", "module": "Quiz", "grademax": 20, "submitted": 10, "submittedzero": false,
+            "graded": 9, "gradedtone": "cb-tone-ok", "pending": 1, "pendingzero": false,
+            "statusclass": "cb-bad", "statuslabel": "Needs attention", "candrill": true,
+            "gradeurl": "https://example.com/grade/report/grader/index.php?id=3"
+        }]
+    }
+}}
+{{#rows}}
+<tr>
+    <td class="cb-secondary">{{index}}</td>
+    <td class="cb-name">
+        {{name}}
+        <div class="cb-plan-note">
+            <span class="cb-pill {{planclass}}">{{planlabel}}</span>
+            {{#gradecategory}}<div>{{gradecategory}}</div>{{/gradecategory}}
+        </div>
+    </td>
+    <td class="cb-center"><span class="cb-mod">{{module}}</span></td>
+    <td class="cb-center cb-number">{{grademax}}</td>
+    <td class="cb-center cb-number{{#submittedzero}} cb-zero{{/submittedzero}}">{{submitted}}</td>
+    <td class="cb-hide-sm cb-center cb-number {{gradedtone}}">{{graded}}</td>
+    <td class="cb-center"><span class="cb-pend{{#pendingzero}} z{{/pendingzero}}">{{pending}}</span></td>
+    <td class="cb-center"><span class="cb-pill {{statusclass}}">{{statuslabel}}</span></td>
+    <td class="cb-center cb-nowrap">
+        {{#candrill}}<button type="button" class="cb-btn cb-det" data-item="{{itemid}}">{{#str}}ver, local_mulima_analytics{{/str}}</button>{{/candrill}}
+        {{#gradeurl}}
+        <a class="cb-btn" href="{{gradeurl}}" target="_blank" rel="noopener" title="{{#str}}open_in_moodle, local_mulima_analytics{{/str}}">
+            <i class="fa fa-external-link" aria-hidden="true"></i><span class="sr-only">{{#str}}open_in_moodle, local_mulima_analytics{{/str}}</span>
+        </a>
+        {{/gradeurl}}
+    </td>
+</tr>
+{{/rows}}

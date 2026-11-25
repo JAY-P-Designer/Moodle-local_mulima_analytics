@@ -1,0 +1,129 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_mulima_analytics/teachers_rows
+
+    Teacher rows of the teacher activity report.
+
+    Example context (json):
+    {
+        "rows": [{
+            "index": 1, "userid": 3, "avatar": "dc-avatar-2", "initials": "AS", "fullname": "Ana Silva",
+            "email": "ana@example.com",
+            "courses": [{"url": "https://example.com/course/view.php?id=2", "name": "Mathematics", "label": "Open", "chip": true}],
+            "hasmorecourses": false, "morelabel": "", "morecourses": [],
+            "activities": {"value": 2, "zero": false, "good": false},
+            "resources": {"value": 0, "zero": true, "good": false},
+            "assign": {"none": true}, "forum": {"none": true},
+            "lastaccess": "Yesterday", "lastaccessclass": "dc-la-recent",
+            "percent": 50, "bartone": "dc-bar-moderate", "score": 50, "scoreclass": "dc-score-md",
+            "pillclass": "dc-pill-a", "levellabel": "Moderate"
+        }]
+    }
+}}
+{{#rows}}
+<tr>
+    <td class="dc-secondary">{{index}}</td>
+    <td>
+        <div class="dc-person">
+            <div class="dc-avatar {{avatar}}">{{initials}}</div>
+            <div class="dc-person-info"><div class="dc-person-name">{{fullname}}</div><div class="dc-secondary">{{email}}</div></div>
+        </div>
+    </td>
+    <td class="dc-course-cell">
+        <div class="dc-courses">
+            {{#courses}}{{> local_mulima_analytics/teachers_link }}{{/courses}}
+            {{#hasmorecourses}}
+            <details class="dc-more-courses"><summary>{{morelabel}}</summary><div>{{#morecourses}}{{> local_mulima_analytics/teachers_link }}{{/morecourses}}</div></details>
+            {{/hasmorecourses}}
+        </div>
+    </td>
+    {{#activities}}<td class="num"><span class="dc-m{{#zero}} z{{/zero}}">{{value}}</span></td>{{/activities}}
+    {{#resources}}<td class="num dc-hide-sm"><span class="dc-m{{#zero}} z{{/zero}}">{{value}}</span></td>{{/resources}}
+    <td class="num">
+        {{#assign}}
+        {{#none}}<div class="dc-assign dc-assign-meta">{{#str}}doc_assign_no_assignments, local_mulima_analytics{{/str}}</div>{{/none}}
+        {{^none}}
+        <div class="dc-assign">
+            <strong>{{#str}}doc_assign_total, local_mulima_analytics{{/str}}: {{total}}</strong>
+            <div class="dc-assign-meta">{{coverage}}</div>
+            {{#haspercent}}<progress class="dc-assign-progress{{#complete}} complete{{/complete}}" aria-label="{{#str}}doc_assign_progress, local_mulima_analytics{{/str}}" value="{{percent}}" max="100"></progress>{{/haspercent}}
+            <div class="dc-assign-level{{#complete}} complete{{/complete}}">{{levellabel}}{{#haspercent}} · {{percent}}%{{/haspercent}}</div>
+            <div class="dc-assign-meta">{{#str}}doc_assign_pending, local_mulima_analytics{{/str}}: {{pending}}</div>
+            <div class="dc-assign-meta">{{ownlabel}}: {{own}}</div>
+            <details>
+                <summary>{{#str}}doc_assign_view, local_mulima_analytics{{/str}} ({{total}})</summary>
+                <ul class="dc-assign-list">
+                    {{#items}}
+                    <li>
+                        <strong>{{name}}</strong>
+                        <div class="dc-assign-meta">{{#course}}{{> local_mulima_analytics/teachers_link }}{{/course}} · {{kind}}</div>
+                        <div class="dc-assign-meta">{{coverage}}</div>
+                        <div class="dc-assign-meta">{{#str}}doc_assign_pending, local_mulima_analytics{{/str}}: {{pending}} · {{levellabel}}{{#haspercent}} ({{percent}}%){{/haspercent}}</div>
+                    </li>
+                    {{/items}}
+                </ul>
+            </details>
+        </div>
+        {{/none}}
+        {{/assign}}
+    </td>
+    <td class="num">
+        {{#forum}}
+        {{#none}}<div class="dc-forum dc-forum-meta">{{#str}}doc_forum_none, local_mulima_analytics{{/str}}</div>{{/none}}
+        {{^none}}
+        <div class="dc-forum">
+            <strong>{{#str}}doc_forums_total, local_mulima_analytics{{/str}}: {{total}}</strong>
+            <div class="dc-forum-main"><span class="dc-m{{#postszero}} z{{/postszero}}">{{posts}}</span> {{#str}}doc_forum_messages, local_mulima_analytics{{/str}}</div>
+            <div class="dc-forum-meta">{{coverage}}</div>
+            <div class="dc-forum-meta">{{period}}</div>
+            <div class="dc-forum-meta">{{#str}}doc_forum_topics, local_mulima_analytics{{/str}}: {{discussions}} · {{#str}}doc_forum_replies, local_mulima_analytics{{/str}}: {{replies}}</div>
+            {{#lastpost}}<details class="dc-forum-meta"><summary>{{#str}}doc_forum_last, local_mulima_analytics{{/str}}</summary><span>{{lastpost}}</span></details>{{/lastpost}}
+            {{^lastpost}}<div class="dc-forum-meta">{{#str}}doc_forum_no_posts, local_mulima_analytics{{/str}}</div>{{/lastpost}}
+            {{#hasitems}}
+            <details class="dc-forum-details">
+                <summary>{{#str}}doc_forum_view, local_mulima_analytics{{/str}} ({{total}})</summary>
+                <ul class="dc-forum-list">
+                    {{#items}}
+                    <li>
+                        <strong>{{#link}}{{> local_mulima_analytics/teachers_link }}{{/link}}</strong>
+                        <div class="dc-forum-meta">{{#course}}{{> local_mulima_analytics/teachers_link }}{{/course}}</div>
+                        {{#hidden}}<span class="dc-forum-meta">{{#str}}doc_forum_hidden, local_mulima_analytics{{/str}}</span>{{/hidden}}
+                        <div class="dc-forum-meta">{{topicslabel}}</div>
+                        <span class="dc-forum-status{{#active}} active{{/active}}">{{statuslabel}}</span>
+                        <div class="dc-forum-meta">{{#str}}doc_forum_messages, local_mulima_analytics{{/str}}: {{posts}}</div>
+                        <div class="dc-forum-meta">{{#str}}doc_forum_topics, local_mulima_analytics{{/str}}: {{discussions}} · {{#str}}doc_forum_replies, local_mulima_analytics{{/str}}: {{replies}}</div>
+                        {{#lastpost}}<div class="dc-forum-meta">{{#str}}doc_forum_last, local_mulima_analytics{{/str}}: {{lastpost}}</div>{{/lastpost}}
+                    </li>
+                    {{/items}}
+                </ul>
+            </details>
+            {{/hasitems}}
+        </div>
+        {{/none}}
+        {{/forum}}
+    </td>
+    <td class="num dc-hide-sm"><span class="dc-la {{lastaccessclass}}">{{lastaccess}}</span></td>
+    <td class="num dc-hide-sm"><progress class="dc-score-bar {{bartone}}" value="{{percent}}" max="100" aria-hidden="true"></progress></td>
+    <td class="num">
+        <div class="dc-score-stack">
+            <span class="dc-score {{scoreclass}}">{{score}}</span>
+            <span class="dc-pill {{pillclass}}">{{levellabel}}</span>
+            <button type="button" class="dc-score-open" data-userid="{{userid}}">{{#str}}score_view, local_mulima_analytics{{/str}}</button>
+        </div>
+    </td>
+</tr>
+{{/rows}}

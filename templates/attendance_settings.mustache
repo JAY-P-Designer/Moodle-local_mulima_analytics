@@ -1,0 +1,222 @@
+{{!
+ @template local_mulima_analytics/attendance_settings
+ Report and attendance configuration. All text and URLs are escaped.
+ scorefields: key/label/value/minimum/maximum/hint/invalid.
+ headerchecks: field/checked/label. Privileged sections are capability-filtered.
+}}
+{{!
+    @template local_mulima_analytics/attendance_settings
+
+    Report and attendance settings page.
+
+    Context variables are the localised labels and data prepared by the page script.
+
+    Example context (json):
+    {}
+}}
+
+
+
+<div id="cfg-wrap" class="die-config-shell">
+
+<div class="die-config-header">
+  <div>
+    <div class="die-config-eyebrow">{{cfg_eyebrow}}</div>
+    <h1 class="die-config-title">{{cfg_page_title}}</h1>
+    <p class="die-config-subtitle">{{cfg_page_subtitle}}</p>
+  </div>
+</div>
+<nav class="die-config-tabs" aria-label="{{cfg_page_title}}">
+    <a href="{{configurl}}" class="die-config-tab is-active" aria-current="page"><i class="fa fa-cog"></i> {{cfg_tab_general}}</a>
+    <a href="{{permissionsurl}}" class="die-config-tab"><i class="fa fa-lock"></i> {{cfg_tab_permissions}}</a>
+    <a href="{{indexurl}}" class="die-config-tab is-return"><i class="fa fa-arrow-left"></i> {{cfg_tab_lists}}</a>
+</nav>
+
+{{#showmigration}}
+<section class="cfg-section" aria-labelledby="migration-title">
+  <h2 class="cfg-section-h" id="migration-title">{{migration_title}}</h2>
+  <p class="cfg-hint">{{migrationhelp}}</p>
+  <a class="cfg-btn cfg-btn-s" href="{{migrationurl}}">{{migration_review}}</a>
+</section>
+{{/showmigration}}
+
+{{#canmanagescore}}
+<section class="cfg-section" id="teacher-scoring" aria-labelledby="score-settings-title">
+  <h2 class="cfg-section-h" id="score-settings-title"><i class="fa fa-bar-chart" aria-hidden="true"></i> {{score_section}}</h2>
+  <p class="cfg-hint cfg-score-help">{{score_settings_help}}</p>
+  <form method="post" action="{{configurl}}#teacher-scoring">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="settingssection" value="teacherscore">
+    {{#hasscoreerrors}}
+      <div class="alert alert-danger" role="alert">{{score_correct_errors}}</div>
+    {{/hasscoreerrors}}
+    <div class="cfg-grid">
+    {{#scorefields}}
+      <div class="cfg-row">
+        <label class="cfg-label" for="score-{{key}}">{{label}}</label>
+        <input class="cfg-input" id="score-{{key}}" name="{{key}}" type="number" step="1" required
+          min="{{minimum}}" max="{{maximum}}"
+          value="{{value}}" aria-describedby="score-{{key}}-hint"
+          {{#invalid}}aria-invalid="true"{{/invalid}}>
+        <div class="cfg-hint" id="score-{{key}}-hint"{{#invalid}} data-invalid="true"{{/invalid}}>
+          {{hint}}
+        </div>
+      </div>
+    {{/scorefields}}
+    </div>
+    <div class="cfg-score-actions">
+      <button type="submit" class="cfg-btn cfg-btn-p">{{cfg_guardar}}</button>
+    </div>
+  </form>
+</section>
+{{/canmanagescore}}
+
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="sesskey" value="{{sesskey}}">
+
+<div class="cfg-section">
+    <div class="cfg-section-h"><i class="fa fa-line-chart"></i> {{cfg_section_reports}}</div>
+    <div class="cfg-row">
+        <label class="cfg-label" for="id_maxpoints">{{maxpoints}}</label>
+        <input id="id_maxpoints" class="cfg-input" type="number" name="maxpoints" min="1" step="1" required value="{{value_maxpoints}}">
+        <div class="cfg-hint">{{maxpoints_desc}}</div>
+    </div>
+</div>
+
+<div class="cfg-section">
+    <div class="cfg-section-h"><i class="fa fa-building"></i> {{cfg_section_identidade}}</div>
+    <div class="cfg-row">
+        <label class="cfg-label">{{cfg_nome_instituicao}}</label>
+        <input class="cfg-input" name="institution_name" value="{{value_institution_name}}">
+    </div>
+    <div class="cfg-grid">
+        <div class="cfg-row">
+            <label class="cfg-label">{{cfg_sigla}}</label>
+            <input class="cfg-input" name="institution_short" value="{{value_institution_short}}">
+        </div>
+        <div class="cfg-row">
+            <label class="cfg-label">{{cfg_periodo_lectivo}}</label>
+            <input class="cfg-input" name="periodo_lectivo" value="{{value_periodo_lectivo}}" placeholder="{{cfg_periodo_placeholder}}">
+        </div>
+    </div>
+    <div class="cfg-row">
+        <label class="cfg-label">{{cfg_logo_pdf}}</label>
+        {{#haslogo}}
+        <div class="cfg-logo-current">
+            <img src="{{logourl}}" alt="{{cfg_current_logo}}">
+            <div class="cfg-logo-meta">
+                <strong>{{cfg_current_logo}}</strong><br>
+                {{logoname}}
+                <label class="cfg-check cfg-remove-logo">
+                    <input type="checkbox" name="remove_logo" value="1">
+                    <span>{{cfg_remove_logo}}</span>
+                </label>
+            </div>
+        </div>
+        {{/haslogo}}{{#nologo}}
+        <div class="cfg-hint cfg-no-logo">{{cfg_no_logo}}</div>
+        {{/nologo}}
+        <input type="file" name="logo_pdf" accept=".png,.jpg,.jpeg" class="cfg-input cfg-logo-input">
+        <div class="cfg-hint">{{cfg_logo_hint}}</div>
+    </div>
+</div>
+
+<div class="cfg-section">
+    <div class="cfg-section-h"><i class="fa fa-graduation-cap"></i> {{cfg_section_avaliacao}}</div>
+    <div class="cfg-grid">
+        <div class="cfg-row">
+            <label class="cfg-label">{{cfg_nota_aprovacao}}</label>
+            <input class="cfg-input" type="number" name="pass_grade" value="{{value_pass_grade}}">
+        </div>
+        <div class="cfg-row">
+            <label class="cfg-label">{{cfg_limiar_exame}}</label>
+            <input class="cfg-input" type="number" name="exam_threshold_pct" value="{{value_exam_threshold_pct}}">
+        </div>
+    </div>
+    <div class="cfg-row">
+        <label class="cfg-label" for="attendance-exam-points">{{attendance_exam_points}}</label>
+        <input class="cfg-input" type="number" id="attendance-exam-points" name="attendance_exam_points"
+               value="{{value_attendance_exam_points}}" min="1" max="99999999" step="1"
+               aria-describedby="attendance-exam-points-hint">
+        <div class="cfg-hint" id="attendance-exam-points-hint">{{attendance_exam_points_hint}}</div>
+    </div>
+    <div class="cfg-row">
+        <label class="cfg-label">{{cfg_palavras_fraude}}</label>
+        <input class="cfg-input" name="fr_keywords" value="{{value_fr_keywords}}">
+        <div class="cfg-hint">{{cfg_palavras_fraude_hint}}</div>
+    </div>
+    <div class="cfg-grid">
+        <label class="cfg-check">
+            <input type="hidden" name="enable_especial" value="0">
+            <input type="checkbox" name="enable_especial" value="1" {{cfg_enable_especial_checked}}>
+            <span>{{cfg_activar_especial}}</span>
+        </label>
+        <label class="cfg-check">
+            <input type="hidden" name="include_fr" value="0">
+            <input type="checkbox" name="include_fr" value="1" {{cfg_include_fr_checked}}>
+            <span>{{cfg_incluir_fr}}</span>
+        </label>
+    </div>
+</div>
+
+<div class="cfg-section">
+    <div class="cfg-section-h"><i class="fa fa-columns"></i> {{cfg_section_colunas}}</div>
+    <div class="cfg-grid">
+        <label class="cfg-check">
+            <input type="hidden" name="show_code" value="0">
+            <input type="checkbox" name="show_code" value="1" {{cfg_show_code_checked}}>
+            <span>{{cfg_codigo_estudante}}</span>
+        </label>
+        <label class="cfg-check">
+            <input type="hidden" name="show_nota" value="0">
+            <input type="checkbox" name="show_nota" value="1" {{cfg_show_nota_checked}}>
+            <span>{{nota}}</span>
+        </label>
+        <label class="cfg-check">
+            <input type="hidden" name="show_signature" value="0">
+            <input type="checkbox" name="show_signature" value="1" {{cfg_show_signature_checked}}>
+            <span>{{cfg_assinatura}}</span>
+        </label>
+        <label class="cfg-check">
+            <input type="hidden" name="show_email" value="0">
+            <input type="checkbox" name="show_email" value="1" {{cfg_show_email_checked}}>
+            <span>{{cfg_email_estudante}}</span>
+        </label>
+        <label class="cfg-check">
+            <input type="hidden" name="show_obs" value="0">
+            <input type="checkbox" name="show_obs" value="1" {{cfg_show_obs_checked}}>
+            <span>{{cfg_observacoes}}</span>
+        </label>
+    </div>
+</div>
+
+<div class="cfg-section">
+    <div class="cfg-section-h"><i class="fa fa-info-circle"></i> {{cfg_section_header_fields}}</div>
+    <div class="cfg-grid">
+        {{#headerchecks}}
+        <label class="cfg-check">
+            <input type="hidden" name="{{field}}" value="0">
+            <input type="checkbox" name="{{field}}" value="1" {{checked}}>
+            <span>{{label}}</span>
+        </label>
+        {{/headerchecks}}
+    </div>
+</div>
+
+<div class="cfg-section">
+    <div class="cfg-section-h"><i class="fa fa-pencil"></i> {{cfg_section_rodape}}</div>
+    <div class="cfg-row">
+        <label class="cfg-label">{{cfg_footer_note}}</label>
+        <input class="cfg-input" name="footer_note" value="{{value_footer_note}}">
+        <div class="cfg-hint">{{cfg_footer_note_hint}}</div>
+    </div>
+</div>
+
+<div class="cfg-form-actions">
+    <a href="{{indexurl}}" class="cfg-btn cfg-btn-s"><i class="fa fa-arrow-left"></i> {{cfg_cancelar}}</a>
+    <button type="submit" class="cfg-btn cfg-btn-p"><i class="fa fa-check"></i> {{cfg_guardar}}</button>
+</div>
+
+</form>
+</div>
+

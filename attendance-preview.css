@@ -1,0 +1,67 @@
+/* Printable attendance preview, scoped to the preview page. */
+@media print {
+#page-local-mulima_analytics-presenca_preview { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+.la-attendance-preview .no-print { display: none !important; }
+.la-attendance-preview .page { page-break-after: always !important; break-after: page !important; box-shadow: none !important; margin: 0 !important; padding: 12mm !important; max-width: none !important; }
+.la-attendance-preview .page:last-child { page-break-after: auto !important; break-after: auto !important; }
+    @page { size: A4 portrait; margin: 8mm; }
+.la-attendance-preview table { page-break-inside: auto; }
+.la-attendance-preview tr { page-break-inside: avoid; }
+
+}
+.la-attendance-preview .page-num { position: absolute; bottom: 8px; right: 20px; font-size: 8px; color: #94a3b8; }
+.la-attendance-preview, .la-attendance-preview * { box-sizing: border-box; margin: 0; padding: 0; }
+#page-local-mulima_analytics-presenca_preview { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; background: #f1f5f9; }
+.la-attendance-preview .no-print { background: #0a1628; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+.la-attendance-preview .no-print span { color: #fff; font-size: 13px; font-weight: 600; }
+.la-attendance-preview .no-print button { padding: 8px 20px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; color: #fff; background: #2563eb; font-family: inherit; }
+.la-attendance-preview .no-print button:hover { background: #3b82f6; }
+.la-attendance-preview .page { position: relative; background: #fff; max-width: 210mm; margin: 16px auto; padding: 15mm; box-shadow: 0 2px 12px rgba(0,0,0,.08); border: 1px solid #e2e8f0; }
+.la-attendance-preview .hdr { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; justify-content: center; }
+.la-attendance-preview .hdr img { height: 38px; }
+.la-attendance-preview .hdr-txt { font-size: 12px; font-weight: 700; color: #0a1628; text-align: center; }
+.la-attendance-preview .hdr-sub { font-size: 8px; color: #94a3b8; text-align: center; }
+.la-attendance-preview .epoch { text-align: center; font-size: 14px; font-weight: 800; color: #1e3d6f; margin: 12px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #1e3d6f; }
+.la-attendance-preview .attendance-info { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); gap: 12px; margin-bottom: 10px; }
+.la-attendance-preview .info-grid { font-size: 9px; display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 3px 0; align-content: start; align-items: baseline; }
+.la-attendance-preview .info-l { font-weight: 700; color: #64748b; text-align: left; padding-right: 8px; }
+.la-attendance-preview .info-v { color: #0f172a; text-align: left; }
+.la-attendance-preview .info-full { grid-column: 2 / -1; }
+.la-attendance-preview table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9px; }
+.la-attendance-preview th { background: #0a1628; color: #fff; padding: 6px 8px; font-weight: 700; font-size: 8px; text-transform: uppercase; letter-spacing: .5px; text-align: center; }
+.la-attendance-preview th.attendance-name { text-align: left; }
+.la-attendance-preview td { padding: 5px 8px; border: 1px solid #e2e8f0; }
+.la-attendance-preview td.attendance-code { text-align: center; font-weight: 700; color: #1e3d6f; }
+.la-attendance-preview tr:nth-child(even) td { background: #f8fafc; }
+.la-attendance-preview .ft { margin-top: 16px; display: flex; justify-content: space-between; font-size: 9px; color: #475569; }
+.la-attendance-preview .gen { text-align: center; margin-top: 14px; font-size: 7px; color: #94a3b8; }
+.la-attendance-preview .attendance-grade { width: 50px; }
+.la-attendance-preview .attendance-signature { width: 120px; }
+.la-attendance-preview .attendance-observations { width: 90px; }
+/* Exam sheet: institutional heading and white grid for printing. */
+.la-attendance-preview .hdr { justify-content: flex-start; padding-bottom: 7px; border-bottom: 2px solid #1e3d6f; }
+.la-attendance-preview .hdr-txt { text-align: left; font-size: 13px; font-style: italic; }
+.la-attendance-preview .attendance-period { margin-top: 7px; font-size: 11px; font-style: italic; }
+.la-attendance-preview .epoch { margin: 8px 0; padding: 0; border: 0; }
+.la-attendance-preview .info-grid { font-size: 10px; grid-template-columns: minmax(65px, auto) minmax(0, 1fr); }
+.la-attendance-preview .info-l { color: #0f172a; }
+.la-attendance-preview .info-v { overflow-wrap: anywhere; }
+.la-attendance-preview table { font-size: 10px; }
+.la-attendance-preview thead { display: table-header-group; }
+.la-attendance-preview th, .la-attendance-preview td { border: 1px solid #334155; padding: 4px 6px; overflow-wrap: anywhere; }
+.la-attendance-preview th { background: #fff; color: #0f172a; font-size: 9px; text-transform: none; letter-spacing: normal; }
+.la-attendance-preview tr:nth-child(even) td { background: #fff; }
+.la-attendance-preview .attendance-number { width: 30px; text-align: center; }
+.la-attendance-preview .attendance-points { margin-top: 7px; text-align: right; font-size: 11px; font-weight: 700; color: #b91c1c; }
+.la-attendance-preview .ft { display: grid; justify-content: start; gap: 15px; margin-top: 8px; break-inside: avoid; color: #0f172a; }
+.la-attendance-preview th.attendance-code { width: 76px; }
+.la-attendance-preview .attendance-signature-line { display: block; width: 64mm; max-width: 100%; border-bottom: 1px solid #334155; }
+/* Keep the final students and the signature block together on printed sheets. */
+.la-attendance-preview .attendance-ending { break-inside: avoid; page-break-inside: avoid; }
+.la-attendance-preview .attendance-footer-row > td { border: 0; padding: 0; }
+@media print {
+.la-attendance-preview tbody td { padding: 2px 5px; line-height: 1.2; height: 4.5mm; }
+.la-attendance-preview .attendance-footer-row > td { padding: 0; height: auto; }
+
+}
+

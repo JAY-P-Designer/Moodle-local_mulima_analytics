@@ -1,0 +1,115 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_mulima_analytics/attendance_preview
+
+    Printable attendance sheets, one per course or class.
+
+    Context variables required for this template:
+    * summary - Exam session and number of lists.
+    * institution, institutionshort, logourl - Sheet heading.
+    * epoch - Exam session label.
+    * show* flags - Configured columns and fields.
+    * colspan - Number of table columns.
+    * points - Exam points text.
+    * footernote - Optional footer text.
+    * lists - Sheets: period, group, course, teachers, count, number, rows, endrows.
+
+    Example context (json):
+    {
+        "summary": "Normal exam - 1 list(s)",
+        "institution": "Example Institute",
+        "institutionshort": "EI",
+        "logourl": "",
+        "epoch": "Normal exam",
+        "showperiod": true, "showgroup": true, "showdiscipline": true, "showteacher": true,
+        "showcount": true, "showdate": true, "showcode": true, "showemail": false,
+        "showsign": true, "showgrade": true, "showobs": true,
+        "colspan": 6,
+        "points": "Exam points: 20",
+        "footernote": "",
+        "lists": [{
+            "period": "2026", "group": "A", "course": "Mathematics", "teachers": "Ana Silva",
+            "count": "2 students", "pagenumber": "Page 1",
+            "rows": [{"number": 1, "code": "S001", "name": "Joana Lopes", "email": "joana@example.com"}],
+            "endrows": [{"number": 2, "code": "S002", "name": "Rui Tembe", "email": "rui@example.com"}]
+        }]
+    }
+}}
+<div class="la-attendance-preview">
+    <div class="no-print">
+        <span>{{summary}}</span>
+        <button id="attendance-print" type="button"><i class="fa fa-print" aria-hidden="true"></i> {{#str}}imprimir, local_mulima_analytics{{/str}}</button>
+    </div>
+    {{#lists}}
+    <div class="page">
+        <div class="hdr">
+            {{#logourl}}<img src="{{logourl}}" alt="{{institutionshort}}">{{/logourl}}
+            <div class="hdr-txt">{{institution}}</div>
+        </div>
+        {{#showperiod}}{{#period}}<div class="attendance-period">{{period}}</div>{{/period}}{{/showperiod}}
+        <div class="epoch">{{#str}}attendance_exam_sheet, local_mulima_analytics{{/str}}</div>
+        <div class="attendance-info">
+            <div class="info-grid">
+                {{#showgroup}}{{#group}}<span class="info-l">{{#str}}lp_turma, local_mulima_analytics{{/str}}</span><span class="info-v">{{group}}</span>{{/group}}{{/showgroup}}
+                {{#showdiscipline}}<span class="info-l">{{#str}}lp_disciplina, local_mulima_analytics{{/str}}</span><span class="info-v info-full">{{course}}</span>{{/showdiscipline}}
+                <span class="info-l">{{#str}}exame, local_mulima_analytics{{/str}}</span><span class="info-v info-full">{{epoch}}</span>
+                {{#showteacher}}<span class="info-l">{{#str}}lp_docente, local_mulima_analytics{{/str}}</span><span class="info-v info-full">{{teachers}}</span>{{/showteacher}}
+            </div>
+            <div class="info-grid">
+                {{#showcount}}<span class="info-l">{{#str}}lp_inscritos, local_mulima_analytics{{/str}}</span><span class="info-v">{{count}}</span>{{/showcount}}
+                {{#showdate}}
+                <span class="info-l">{{#str}}attendance_date, local_mulima_analytics{{/str}}</span><span class="info-v">____/____/________</span>
+                <span class="info-l">{{#str}}attendance_time, local_mulima_analytics{{/str}}</span><span class="info-v">____:____</span>
+                {{/showdate}}
+            </div>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th class="attendance-number" scope="col">{{#str}}lp_numero, local_mulima_analytics{{/str}}</th>
+                    {{#showcode}}<th class="attendance-code" scope="col">{{#str}}attendance_student_id, local_mulima_analytics{{/str}}</th>{{/showcode}}
+                    <th class="attendance-name" scope="col">{{#str}}attendance_student_name, local_mulima_analytics{{/str}}</th>
+                    {{#showemail}}<th scope="col">{{#str}}email, local_mulima_analytics{{/str}}</th>{{/showemail}}
+                    {{#showsign}}<th scope="col">{{#str}}cfg_assinatura, local_mulima_analytics{{/str}}</th>{{/showsign}}
+                    {{#showgrade}}<th scope="col">{{#str}}nota, local_mulima_analytics{{/str}}</th>{{/showgrade}}
+                    {{#showobs}}<th scope="col">{{#str}}cfg_observacoes, local_mulima_analytics{{/str}}</th>{{/showobs}}
+                </tr>
+            </thead>
+            <tbody>
+                {{#rows}}{{> local_mulima_analytics/attendance_preview_row }}{{/rows}}
+            </tbody>
+            <tbody class="attendance-ending">
+                {{#endrows}}{{> local_mulima_analytics/attendance_preview_row }}{{/endrows}}
+                <tr class="attendance-footer-row">
+                    <td colspan="{{colspan}}">
+                        <div class="attendance-points">{{points}}</div>
+                        {{#showsign}}
+                        <div class="ft">
+                            <strong>{{#str}}attendance_supervised_by, local_mulima_analytics{{/str}}:</strong>
+                            <span class="attendance-signature-line" aria-hidden="true"></span>
+                            <span class="attendance-signature-line" aria-hidden="true"></span>
+                        </div>
+                        {{/showsign}}
+                        {{#footernote}}<div class="gen">{{footernote}}</div>{{/footernote}}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="page-num">{{pagenumber}}</div>
+    </div>
+    {{/lists}}
+</div>

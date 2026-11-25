@@ -1,0 +1,72 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_mulima_analytics/video_diagnostic
+
+    Read-only diagnostic for the Streamable video embedded in one Page activity.
+
+    Context variables required for this template:
+    * backurl - Accesses report URL.
+    * formurl - Form target.
+    * input - Submitted page address.
+    * error - Optional error message.
+    * hasvideo, pagename - Diagnostic panel for a valid page.
+
+    Example context (json):
+    {
+        "backurl": "https://example.com/local/mulima_analytics/acessos.php",
+        "formurl": "https://example.com/local/mulima_analytics/video_diagnostic.php",
+        "input": "https://example.com/mod/page/view.php?id=4",
+        "error": "",
+        "hasvideo": true,
+        "pagename": "Lesson video"
+    }
+}}
+<div id="la-video-probe">
+    <p><a href="{{backurl}}">{{#str}}video_probe_back, local_mulima_analytics{{/str}}</a></p>
+    <div class="card p-3 mb-3">
+        <p>{{#str}}video_probe_help, local_mulima_analytics{{/str}}</p>
+        <form method="get" action="{{formurl}}">
+            <label for="vp-page">{{#str}}video_probe_page, local_mulima_analytics{{/str}}</label>
+            <div class="la-video-diagnostic-div-gap d-flex flex-wrap">
+                <input id="vp-page" name="page" type="text" class="la-video-diagnostic-vp-page form-control" required value="{{input}}">
+                <button type="submit" class="btn btn-primary">{{#str}}video_probe_load, local_mulima_analytics{{/str}}</button>
+            </div>
+        </form>
+    </div>
+    {{#error}}<div role="alert" class="alert alert-warning">{{error}}</div>{{/error}}
+    {{#hasvideo}}
+    <div class="card p-3">
+        <h2 class="h4">{{pagename}}</h2>
+        <p>{{#str}}video_probe_steps, local_mulima_analytics{{/str}}</p>
+        <p class="alert alert-info">{{#str}}video_probe_no_storage, local_mulima_analytics{{/str}}</p>
+        <div class="la-video-diagnostic-vp-player" id="vp-player"></div>
+        <p id="vp-status" role="status" class="mt-3">{{#str}}video_probe_waiting, local_mulima_analytics{{/str}}</p>
+        <dl>
+            <dt>{{#str}}video_probe_position, local_mulima_analytics{{/str}}</dt><dd id="vp-position">?</dd>
+            <dt>{{#str}}video_probe_duration, local_mulima_analytics{{/str}}</dt><dd id="vp-duration">?</dd>
+            <dt>{{#str}}video_probe_observed, local_mulima_analytics{{/str}}</dt><dd id="vp-events">0</dd>
+        </dl>
+        <label for="vp-report">{{#str}}video_probe_report, local_mulima_analytics{{/str}}</label>
+        <textarea id="vp-report" class="form-control" rows="12" readonly></textarea>
+        <div class="mt-3">
+            <button type="button" id="vp-copy" class="btn btn-secondary">{{#str}}video_probe_copy, local_mulima_analytics{{/str}}</button>
+            <span id="vp-copy-status" role="status"></span>
+        </div>
+        <noscript>{{#str}}video_probe_js, local_mulima_analytics{{/str}}</noscript>
+    </div>
+    {{/hasvideo}}
+</div>

@@ -1,0 +1,227 @@
+{{!
+ @template local_mulima_analytics/dashboard
+ Dashboard overview. Text, URLs and numeric chart values use escaped fields.
+ Sections: coursebars, categorybars, attentionrows and capability-filtered quickreports.
+}}
+{{!
+    @template local_mulima_analytics/dashboard
+
+    Dashboard of the report suite.
+
+    Context variables are the localised labels and data prepared by the page script.
+
+    Example context (json):
+    {}
+}}
+
+<div id="la-dashboard">
+  <div class="la-dash-overview">
+    <div>
+      <h2 class="la-dash-heading">{{dashboard_overview}}</h2>
+      <p class="la-dash-description">{{dashboard_scope}}</p>
+    </div>
+    <div class="la-dash-overview-actions">
+      <span class="la-dash-target">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+        {{targetlabel}}
+      </span>
+      <a class="la-dash-button" href="{{refreshurl}}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M23 4v6h-6M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg>
+        {{refresh}}
+      </a>
+    </div>
+  </div>
+
+  <div class="la-dash-metrics">
+    <div class="la-dash-metric">
+      <span class="la-dash-icon la-dash-sky" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </span>
+      <div class="la-dash-metric-content">
+        <div class="la-dash-value">{{coursecount}}</div>
+        <div class="la-dash-label">{{disciplinas}}</div>
+        <div class="la-dash-hint">{{dashboard_courses_hint}}</div>
+      </div>
+    </div>
+    <div class="la-dash-metric">
+      <span class="la-dash-icon la-dash-teal" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+      <div class="la-dash-metric-content">
+        <div class="la-dash-value">{{studentcount}}</div>
+        <div class="la-dash-label">{{estudantes}}</div>
+        <div class="la-dash-hint">{{dashboard_students_hint}}</div>
+      </div>
+    </div>
+    <div class="la-dash-metric">
+      <span class="la-dash-icon la-dash-teal" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </span>
+      <div class="la-dash-metric-content">
+        <div class="la-dash-value">{{gradedcount}}</div>
+        <div class="la-dash-label">{{dashboard_with_grades}}</div>
+        <div class="la-dash-hint">{{gradedshare}}</div>
+      </div>
+    </div>
+    <div class="la-dash-metric">
+      <span class="la-dash-icon la-dash-amber" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </span>
+      <div class="la-dash-metric-content">
+        <div class="la-dash-value">{{ungradedcount}}</div>
+        <div class="la-dash-label">{{dashboard_without_grades}}</div>
+        <div class="la-dash-hint">{{ungradedshare}}</div>
+      </div>
+    </div>
+  </div>
+
+  {{#emptycourses}}
+  <section class="la-dash-panel la-dash-empty" aria-labelledby="la-dash-empty-title">
+    <span class="la-dash-icon la-dash-teal" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </span>
+    <h2 id="la-dash-empty-title">{{dashboard_empty_title}}</h2>
+    <p>{{dashboard_empty_description}}</p>
+  </section>
+  {{/emptycourses}}{{#hascourses}}
+  <div class="la-dash-charts">
+    <section class="la-dash-panel" aria-labelledby="la-dash-courses-title">
+      <div class="la-dash-panel-head">
+        <div>
+          <h2 id="la-dash-courses-title">{{top_disciplinas_avaliacoes}}</h2>
+          <p>{{dashboard_top_hint}}</p>
+        </div>
+      </div>
+      <div class="la-dash-bars">
+        {{#coursebars}}
+        <div class="la-dash-bar-row">
+          <div class="la-dash-bar-label">
+            <a href="{{courseurl}}">{{coursename}}</a>
+            <span>{{countslabel}}</span>
+          </div>
+          <progress class="la-dash-track" value="{{barwidth}}" max="100" aria-hidden="true"></progress>
+        </div>
+        {{/coursebars}}
+      </div>
+    </section>
+
+    <section class="la-dash-panel" aria-labelledby="la-dash-status-title">
+      <div class="la-dash-panel-head">
+        <div>
+          <h2 id="la-dash-status-title">{{estado_avaliacoes}}</h2>
+          <p>{{dashboard_status_hint}}</p>
+        </div>
+      </div>
+      <div class="la-dash-status">
+        
+        <div class="la-dash-donut" aria-hidden="true">
+          <svg width="160" height="160" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="34" fill="none" stroke="#e2e8f0" stroke-width="9"/>
+            {{#hasgradedarc}}
+            <circle cx="50" cy="50" r="34" fill="none" stroke="#0d9488" stroke-width="9" stroke-dasharray="{{gradeddash}}"/>
+            {{/hasgradedarc}}
+            {{#hasungradedarc}}
+            <circle cx="50" cy="50" r="34" fill="none" stroke="#d97706" stroke-width="9" stroke-dasharray="{{ungradeddash}}" stroke-dashoffset="-{{gradedlength}}"/>
+            {{/hasungradedarc}}
+          </svg>
+          <div><strong>{{evaluationcount}}</strong><span>{{avaliacoes}}</span></div>
+        </div>
+        <dl class="la-dash-legend">
+          <div>
+            <dt><span class="la-dash-dot la-dash-dot-teal" aria-hidden="true"></span>{{dashboard_with_grades}}</dt>
+            <dd><strong>{{gradedcount}}</strong><span>{{gradedpercent}}%</span></dd>
+          </div>
+          <div>
+            <dt><span class="la-dash-dot la-dash-dot-amber" aria-hidden="true"></span>{{dashboard_without_grades}}</dt>
+            <dd><strong>{{ungradedcount}}</strong><span>{{pendingpercent}}%</span></dd>
+          </div>
+        </dl>
+      </div>
+      <p class="la-dash-note">{{dashboard_grades_help}}</p>
+    </section>
+  </div>
+
+  {{#hascategories}}
+  <section class="la-dash-panel" aria-labelledby="la-dash-categories-title">
+    <div class="la-dash-panel-head">
+      <div>
+        <h2 id="la-dash-categories-title">{{avaliacoes_por_categoria}}</h2>
+        <p>{{dashboard_categories_hint}}</p>
+      </div>
+    </div>
+    <div class="la-dash-categories">
+      {{#categorybars}}
+      <div class="la-dash-category">
+        <span>{{categoryname}}</span>
+        <strong>{{evaluationcount}}</strong>
+        <small>{{avaliacoes}}</small>
+        <progress class="la-dash-track" value="{{barwidth}}" max="100" aria-hidden="true"></progress>
+      </div>
+      {{/categorybars}}
+    </div>
+  </section>
+  {{/hascategories}}
+
+  <section class="la-dash-panel" aria-labelledby="la-dash-attention-title">
+    <div class="la-dash-panel-head">
+      <div>
+        <h2 id="la-dash-attention-title">{{dashboard_review_title}}<span class="la-dash-count">{{attentioncount}}</span></h2>
+        <p>{{dashboard_review_hint}}</p>
+      </div>
+      {{#truncatedattention}}
+      <span class="la-dash-hint">{{showinglabel}}</span>
+      {{/truncatedattention}}
+    </div>
+    {{#emptyattention}}
+    <div class="la-dash-clear">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>{{dashboard_no_review}}</span>
+    </div>
+    {{/emptyattention}}{{#hasattention}}
+    <div class="la-dash-table-scroll" role="region" tabindex="0" aria-labelledby="la-dash-attention-title">
+      <table class="la-dash-table">
+        <thead><tr>
+          <th scope="col">{{disciplina}}</th>
+          <th scope="col">{{docente}}</th>
+          <th scope="col" class="la-dash-numeric">{{soma_pa}}</th>
+          <th scope="col" class="la-dash-numeric">{{dashboard_with_grades}}</th>
+          <th scope="col" class="la-dash-numeric">{{dashboard_without_grades}}</th>
+          <th scope="col">{{estado}}</th>
+          <th scope="col"><span class="la-dash-sr-only">{{detail}}</span></th>
+        </tr></thead>
+        <tbody>
+          {{#attentionrows}}
+          <tr>
+            <th scope="row"><a href="{{courseurl}}">{{coursename}}</a><small>{{categoryname}}</small></th>
+            <td class="la-dash-teachers">{{teacherslabel}}</td>
+            <td class="la-dash-numeric"><strong class="{{scoretone}}">{{score}}</strong><small>/ {{target}}</small></td>
+            <td class="la-dash-numeric">{{graded}}</td>
+            <td class="la-dash-numeric"><span class="la-dash-number-pill{{pendingtone}}">{{pending}}</span></td>
+            <td><span class="la-dash-state">{{statelabel}}</span></td>
+            <td><a class="la-dash-button" href="{{detailurl}}">{{detail}}<span class="la-dash-sr-only">: {{coursename}}</span><span aria-hidden="true">&rarr;</span></a></td>
+          </tr>
+          {{/attentionrows}}
+        </tbody>
+      </table>
+    </div>
+    {{/hasattention}}
+  </section>
+  {{/hascourses}}
+
+  {{#hasreports}}
+  <section class="la-dash-report-section" aria-labelledby="la-dash-reports-title">
+    <h2 id="la-dash-reports-title" class="la-dash-heading">{{dashboard_reports_title}}</h2>
+    <div class="la-dash-reports">
+      {{#quickreports}}
+      <a class="la-dash-report" href="{{url}}">
+        <span class="la-dash-icon la-dash-{{colour}}" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{{#paths}}<path d="{{d}}"/>{{/paths}}</svg>
+        </span>
+        <span class="la-dash-report-copy"><strong>{{reportname}}</strong><span>{{description}}</span></span>
+        <svg class="la-dash-report-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </a>
+      {{/quickreports}}
+    </div>
+  </section>
+  {{/hasreports}}
+</div>

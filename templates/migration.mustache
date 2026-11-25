@@ -1,0 +1,73 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_mulima_analytics/migration
+
+    Review and run the import of settings from the legacy plugins.
+
+    Context variables required for this template:
+    * unavailable - The legacy data is not available.
+    * help - Explanation for the current status.
+    * hascounts, counts - Items found (label, count).
+    * ready - The migration can be started.
+    * actionurl, sesskey - Form target.
+
+    Example context (json):
+    {
+        "unavailable": false,
+        "help": "Settings from the previous plugin were found.",
+        "hascounts": true,
+        "counts": [{"label": "Settings", "count": 4}],
+        "ready": true,
+        "actionurl": "https://example.com/local/mulima_analytics/migration.php",
+        "sesskey": "abc",
+        "backurl": "https://example.com/local/mulima_analytics/presenca_config.php"
+    }
+}}
+<div class="card mb-4">
+    <div class="card-body">
+        {{#unavailable}}
+        <p>{{#str}}migration_unavailable, local_mulima_analytics{{/str}}</p>
+        {{/unavailable}}
+        {{^unavailable}}
+        <p>{{help}}</p>
+        {{#hascounts}}
+        <table class="table">
+            <caption>{{#str}}migration_counts, local_mulima_analytics{{/str}}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}migration_item, local_mulima_analytics{{/str}}</th>
+                    <th scope="col">{{#str}}migration_count, local_mulima_analytics{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#counts}}
+                <tr><th scope="row">{{label}}</th><td>{{count}}</td></tr>
+                {{/counts}}
+            </tbody>
+        </table>
+        {{/hascounts}}
+        {{#ready}}
+        <div class="alert alert-info">{{#str}}migration_permissions_help, local_mulima_analytics{{/str}}</div>
+        <form action="{{actionurl}}" method="post">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <button type="submit" class="btn btn-primary">{{#str}}migration_action, local_mulima_analytics{{/str}}</button>
+        </form>
+        {{/ready}}
+        {{/unavailable}}
+    </div>
+</div>
+<p><a href="{{backurl}}">{{#str}}migration_back, local_mulima_analytics{{/str}}</a></p>

@@ -1,0 +1,78 @@
+{{!
+    @template local_mulima_analytics/permission_settings
+    Administrator permission and navigation controls.
+    Context contains translated labels and Moodle URLs. menuhint is trusted HTML
+    built only from a language string and the fixed Moodle settings link.
+    Example context (partial): {"pluginname":"Learning Analytics","config_url":"/local/mulima_analytics/presenca_config.php"}
+}}
+{{!
+    @template local_mulima_analytics/permission_settings
+
+    Report permission and menu settings page.
+
+    Context variables are the localised labels and data prepared by the page script.
+
+    Example context (json):
+    {}
+}}
+<div class="die-config-shell">
+  <div class="die-config-header"><div>
+    <div class="die-config-eyebrow">{{cfg_eyebrow}}</div>
+    <h1 class="die-config-title">{{cfg_page_title}}</h1>
+    <p class="die-config-subtitle">{{cfg_permissions_subtitle}}</p>
+  </div></div>
+  <nav class="die-config-tabs" aria-label="{{cfg_page_title}}">
+    <a class="die-config-tab" href="{{config_url}}"><i class="fa fa-cog"></i> {{cfg_tab_general}}</a>
+    <a class="die-config-tab is-active" aria-current="page" href="{{permissions_url}}"><i class="fa fa-lock"></i> {{cfg_tab_permissions}}</a>
+    <a class="die-config-tab is-return" href="{{report_url}}"><i class="fa fa-arrow-left"></i> {{cfg_tab_lists}}</a>
+  </nav>
+<div id="qap">
+
+  <!-- Moodle custom menu settings. -->
+  <div class="qap-card">
+    <div class="qap-head">
+      <h2>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        {{qap_menu_title}}
+      </h2>
+      <span class="qap-badge qap-badge-off" id="menu_badge">{{qap_verifying}}</span>
+    </div>
+    <div class="qap-menucard-body">
+      <p class="qap-menu-description">
+        {{qap_menu_desc}}
+      </p>
+      <div class="qap-navlabel qap-navlabel-top">
+        <label for="navlabel">{{qap_menu_name}}</label>
+        <input type="text" id="navlabel" placeholder="{{pluginname}}">
+      </div>
+      <code class="qap-codebox" id="menuline_box">{{qap_generating}}</code>
+      <div class="qap-btnrow">
+        <button type="button" class="qap-btn-primary" id="btn_addmenu">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          {{qap_menu_add}}
+        </button>
+        <button type="button" class="qap-btn-secondary" id="btn_copymenu">{{qap_menu_copy}}</button>
+      </div>
+      <div class="qap-hint">
+        {{{menuhint}}}
+      </div>
+    </div>
+  </div>
+
+  <div class="qap-card">
+    <div class="qap-head">
+      <h2>{{qap_roles_title}}</h2>
+      <p></p>
+    </div>
+    <div class="qap-body" id="roles_body">
+      <div class="qap-loading">{{qap_roles_loading}}</div>
+    </div>
+  </div>
+
+  
+
+  <div class="qap-toast" id="qap_toast"><span class="qap-toast-ico" id="qap_toast_ico"></span><span id="qap_toast_msg"></span></div>
+</div>
+</div>
+
+

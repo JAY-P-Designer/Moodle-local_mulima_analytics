@@ -1,0 +1,40 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_mulima_analytics/coverage_student_rows
+
+    Student rows of the submissions dialog of the assessment coverage report.
+
+    Example context (json):
+    {
+        "rows": [{
+            "index": 1, "fullname": "Joana Lopes", "email": "joana@example.com", "submittedat": "02/03/2026",
+            "graded": true, "grade": "15", "grademax": 20, "pillclass": "cb-ok", "pilllabel": "Graded"
+        }]
+    }
+}}
+{{#rows}}
+<tr>
+    <td class="cb-secondary">{{index}}</td>
+    <td><div class="cb-name">{{fullname}}</div><div class="cb-secondary">{{email}}</div></td>
+    <td class="cb-hide-sm cb-center cb-date">{{submittedat}}</td>
+    <td class="cb-center">
+        {{#graded}}<span class="cb-points cb-tone-ok">{{grade}}</span><span class="cb-denominator"> / {{grademax}}</span>{{/graded}}
+        {{^graded}}<span class="cb-zero cb-number">-</span>{{/graded}}
+    </td>
+    <td class="cb-center"><span class="cb-pill {{pillclass}}">{{pilllabel}}</span></td>
+</tr>
+{{/rows}}

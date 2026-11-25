@@ -1,0 +1,45 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_mulima_analytics/access_student_rows
+
+    Student rows of the activity access detail dialog.
+
+    Example context (json):
+    {
+        "rows": [{
+            "index": 1, "initials": "JL", "tone": "la-ac-student-0", "fullname": "Joana Lopes",
+            "email": "joana@example.com", "views": 12, "percent": 100,
+            "firstaccess": "02/03/2026", "lastaccess": "20/03/2026", "playback": "12 min"
+        }]
+    }
+}}
+{{#rows}}
+<tr class="la-ac-row">
+    <td class="la-ac-modal-cell la-ac-index">{{index}}</td>
+    <td class="la-ac-modal-cell">
+        <div class="la-ac-person">
+            <div class="la-ac-avatar {{tone}}">{{initials}}</div>
+            <div><div class="la-ac-name">{{fullname}}</div><div class="la-ac-secondary">{{email}}</div></div>
+        </div>
+    </td>
+    <td class="la-ac-modal-cell la-ac-center"><strong class="la-ac-views la-ac-accent">{{views}}</strong></td>
+    <td class="la-ac-modal-cell"><progress class="la-ac-bar la-ac-bar-student {{tone}}" value="{{percent}}" max="100" aria-hidden="true"></progress></td>
+    <td class="la-ac-modal-cell la-ac-date">{{firstaccess}}</td>
+    <td class="la-ac-modal-cell la-ac-date">{{lastaccess}}</td>
+    <td class="la-ac-modal-cell la-ac-playback">{{playback}}</td>
+</tr>
+{{/rows}}

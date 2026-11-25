@@ -1,0 +1,47 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_mulima_analytics/settings_roles
+
+    Roles that can be allowed to view the reports.
+
+    Example context (json):
+    {
+        "hasroles": true,
+        "roles": [
+            {"id": 1, "name": "Manager", "manager": true, "allowed": true},
+            {"id": 3, "name": "Teacher", "manager": false, "allowed": false}
+        ]
+    }
+}}
+{{#hasroles}}
+{{#roles}}
+<div class="qap-row">
+    <div>
+        <div class="qap-row-label">{{name}}</div>
+        {{#manager}}<div class="qap-row-sub">{{#str}}qap_role_protected, local_mulima_analytics{{/str}}</div>{{/manager}}
+    </div>
+    {{#manager}}<span class="qap-pill">{{#str}}sempre, local_mulima_analytics{{/str}}</span>{{/manager}}
+    {{^manager}}
+    <label class="qap-sw">
+        <input type="checkbox" data-roleid="{{id}}"{{#allowed}} checked{{/allowed}} aria-label="{{name}}">
+        <span class="qap-sw-track"></span>
+    </label>
+    {{/manager}}
+</div>
+{{/roles}}
+{{/hasroles}}
+{{^hasroles}}<div class="qap-loading">{{#str}}qap_roles_none, local_mulima_analytics{{/str}}</div>{{/hasroles}}

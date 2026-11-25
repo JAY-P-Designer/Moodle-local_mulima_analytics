@@ -1,0 +1,54 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_mulima_analytics/coverage_course_rows
+
+    Course rows of the assessment coverage report.
+
+    Example context (json):
+    {
+        "rows": [{
+            "index": 1, "id": 3, "name": "Mathematics", "short": "MAT", "teachers": "Ana Silva", "category": "2026",
+            "items": 4, "itemszero": false, "outside": "", "planunknown": false,
+            "points": 80, "target": 100, "tone": "cb-tone-below", "percent": 80,
+            "graded": 10, "submitted": 12, "pending": 2, "pendingzero": false,
+            "pillclass": "cb-bad", "pilllabel": "Below target"
+        }]
+    }
+}}
+{{#rows}}
+<tr>
+    <td class="cb-secondary">{{index}}</td>
+    <td><div class="cb-name">{{name}}</div><div class="cb-secondary">{{short}}</div></td>
+    <td class="cb-teachers">{{teachers}}</td>
+    <td class="cb-hide-sm cb-secondary">{{category}}</td>
+    <td class="cb-center cb-points{{#itemszero}} cb-zero{{/itemszero}}">
+        {{items}}
+        {{#outside}}<div class="cb-plan-note cb-tone-below">{{outside}}</div>{{/outside}}
+        {{#planunknown}}<div class="cb-plan-note">{{#str}}coverage_plan_unknown, local_mulima_analytics{{/str}}</div>{{/planunknown}}
+    </td>
+    <td class="cb-center">
+        <div class="cb-score">
+            <span class="cb-points {{tone}}">{{points}}<span class="cb-denominator"> / {{target}}</span></span>
+            <progress class="cb-bar {{tone}}" value="{{percent}}" max="100" aria-hidden="true"></progress>
+        </div>
+    </td>
+    <td class="cb-hide-sm cb-center"><span class="cb-number">{{graded}}</span><span class="cb-denominator"> / {{submitted}}</span></td>
+    <td class="cb-center"><span class="cb-pend{{#pendingzero}} z{{/pendingzero}}">{{pending}}</span></td>
+    <td class="cb-center"><span class="cb-pill {{pillclass}}">{{pilllabel}}</span></td>
+    <td class="cb-center"><button type="button" class="cb-btn cb-drill" data-cid="{{id}}">{{#str}}ver, local_mulima_analytics{{/str}}</button></td>
+</tr>
+{{/rows}}

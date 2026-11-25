@@ -1,0 +1,124 @@
+{{!
+ @template local_mulima_analytics/assessments
+ Assessment report controls, summary, notice dialog and pending-student dialog.
+ Labels and category names are escaped. canexport controls the export button.
+ Example context (partial): {"canexport":false,"categories":[]}
+}}
+{{!
+    @template local_mulima_analytics/assessments
+
+    Assessment review report page.
+
+    Context variables are the localised labels and data prepared by the page script.
+
+    Example context (json):
+    {}
+}}
+<div id="la-assessments">
+
+<section class="as-card" aria-label="{{filtros}}">
+  <div class="as-heading">{{filtros}}</div>
+  <div class="p-4 die-filters la-report-filters">
+    <div class="flex flex-col gap-1.5 flex-1 min-w-36">
+      <label for="flt_period" class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">{{periodo_execucao}}</label>
+      <select id="flt_period" class="die-select w-full text-sm px-3 py-2 border border-slate-200 rounded-lg bg-white text-slate-800">
+        <option value=""></option>
+        {{#categories}}
+        <option value="{{id}}">{{name}}</option>
+        {{/categories}}
+      </select>
+    </div>
+    <div class="flex flex-col gap-1.5 flex-1 min-w-36">
+      <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">{{subcategoria}}</label>
+      <div id="flt_cat_tree" class="la-category-tree" role="group" aria-label="{{subcategoria}}"></div>
+      <input type="hidden" id="flt_cat" value="">
+    </div>
+    <div id="dcs_container" class="flex flex-col gap-1.5 flex-1 min-w-36">{{> local_mulima_analytics/course_picker }}</div>
+  </div>
+</section>
+<div id="as_intro" class="as-card as-note">{{assessment_choose_scope}}</div>
+<section id="as_stats" hidden aria-label="{{assessment_scope_totals}}">
+  <div class="as-stats">
+    <button type="button" class="as-stat" data-status="all"><strong id="as_total">0</strong><span>{{assessment_total}}</span></button>
+    <button type="button" class="as-stat" data-status="empty"><strong id="as_empty_count">0</strong><span>{{assessment_empty_count}}</span></button>
+    <button type="button" class="as-stat" data-status="hidden"><strong id="as_hidden_count">0</strong><span>{{assessment_hidden_count}}</span></button>
+    <button type="button" class="as-stat" data-status="pending"><strong id="as_pending_count">0</strong><span>{{assessment_pending_count}}</span></button>
+    <button type="button" class="as-stat" data-status="noassessments"><strong id="as_noassessments_count">0</strong><span id="as_noassessments_label">{{assessment_no_assessments_count}}</span></button>
+    <button type="button" class="as-stat" data-status="attention"><strong id="as_attention_count">0</strong><span>{{assessment_attention}}</span></button>
+  </div>
+  <p class="as-scope-note">{{assessment_scope_totals}} <span id="as_checked"></span></p>
+</section>
+<section id="as_results" class="as-card" hidden aria-label="{{assessment_title}}">
+  <div class="as-tools">
+    <div class="as-field"><label for="as_status">{{estado}}</label>
+      <select id="as_status">
+        <option value="attention">{{assessment_attention}}</option>
+        <option value="all">{{assessment_all}}</option>
+        <option value="scales">{{assessment_score_filter}}</option>
+        <option value="empty">{{assessment_empty_count}}</option>
+        <option value="hidden">{{assessment_hidden_count}}</option>
+        <option value="pending">{{assessment_pending_count}}</option>
+        <option value="notstarted">{{assessment_grading_not_started}}</option>
+        <option value="inprogress">{{assessment_grading_in_progress}}</option>
+        <option value="complete">{{assessment_grading_complete}}</option>
+        <option value="nosubmissions">{{assessment_grading_no_submissions}}</option>
+        <option id="as_noassessments_option" value="noassessments">{{assessment_no_assessments_count}}</option>
+        <option value="restricted">{{assessment_restricted}}</option>
+        <option value="stealth">{{assessment_stealth}}</option>
+      </select>
+    </div>
+    <div class="as-field"><label for="as_type">{{tipo}}</label>
+      <select id="as_type"><option value="all">{{assessment_all_types}}</option><option value="quiz">{{assessment_type_quiz}}</option><option value="assign">{{assessment_type_assign}}</option></select>
+    </div>
+    <div class="as-field"><label for="as_search">{{assessment_search}}</label><input type="search" id="as_search"></div>
+    <button type="button" id="as_refresh" class="as-button">{{assessment_refresh}}</button>
+    <button type="button" id="as_notices" class="as-button" disabled>{{assessment_notices}}</button>
+    <button type="button" id="as_emails" class="as-button" disabled>{{copiar_emails}}</button>
+    {{#canexport}}
+    <button type="button" id="as_export" class="as-button primary" disabled>{{exportar_xlsx}}</button>
+    {{/canexport}}
+  </div>
+  <details class="as-help"><summary>{{assessment_reading}}</summary><p>{{assessment_help}}</p><p>{{assessment_grading_help}}</p><p>{{assessment_teacher_help}}</p></details>
+  <div id="as_loading" class="as-note" role="status" hidden>{{a_carregar}}</div>
+  <div id="as_empty" class="as-note" role="status" hidden></div>
+  <div id="as_table_wrap" class="as-table-wrap" hidden>
+    <table><thead><tr>
+      <th scope="col">{{disciplina}}</th>
+      <th scope="col">{{assessment_name}}</th>
+      <th scope="col">{{assessment_content}}</th>
+      <th scope="col">{{assessment_grading}}</th>
+      <th scope="col">{{assessment_findings}}</th>
+      <th scope="col">{{assessment_dates}}</th>
+      <th scope="col">{{assessment_teachers}}</th>
+    </tr></thead><tbody id="as_body"></tbody></table>
+  </div>
+  <div id="as_pages" class="as-pages" hidden><span id="as_count" aria-live="polite"></span><div class="as-page-controls"><button type="button" id="as_previous" class="as-button">{{assessment_previous}}</button><span id="as_page"></span><button type="button" id="as_next" class="as-button">{{assessment_next}}</button></div></div>
+</section>
+<dialog id="as_notice_dialog" class="as-dialog" aria-labelledby="as_notice_title" aria-describedby="as_notice_help">
+  <div class="as-dialog-header"><h2 id="as_notice_title">{{assessment_notices}}</h2><button id="as_notice_close" type="button" class="as-button">{{assessment_pending_close}}</button></div>
+  <p id="as_notice_help" class="as-note">{{assessment_notice_help}}</p>
+  <div class="as-notice-content">
+    <div class="as-tools"><div class="as-field"><label for="as_notice_teacher">{{assessment_notice_recipient}}</label><select id="as_notice_teacher"></select></div></div>
+    <p id="as_notice_summary" role="status"></p>
+    <label for="as_notice_body">{{assessment_notice_preview}}</label><textarea id="as_notice_body" readonly></textarea>
+    <p id="as_notice_mail_hint" class="as-small"></p>
+  </div>
+  <div class="as-actions as-notice-footer"><button id="as_notice_copy" type="button" class="as-button primary">{{assessment_notice_copy_all}}</button><a id="as_notice_mail" class="as-button">{{assessment_prepare_email}}</a></div>
+</dialog>
+<dialog id="as_pending_dialog" class="as-dialog" aria-labelledby="as_pending_title" aria-describedby="as_pending_help">
+  <div class="as-dialog-header"><div><h2 id="as_pending_title">{{assessment_pending_title}}</h2><strong id="as_pending_activity"></strong><span id="as_pending_course" class="as-small"></span></div><button id="as_pending_close" type="button" class="as-button">{{assessment_pending_close}}</button></div>
+  <details id="as_pending_help" class="as-note"><summary>{{assessment_reading}}</summary><p>{{assessment_pending_help}}</p></details>
+  <div class="as-tools"><div class="as-field"><label for="as_pending_search">{{assessment_pending_search}}</label><input id="as_pending_search" type="search" maxlength="100"></div><a id="as_pending_grading" class="as-button" target="_blank" rel="noopener noreferrer">{{assessment_open_grading}}</a></div>
+  <div id="as_pending_summary" class="as-note" aria-live="polite"></div>
+  <div id="as_pending_message" class="as-note" role="status"></div>
+  <div class="as-tools" id="as_pending_retry_wrap" hidden><button id="as_pending_retry" type="button" class="as-button">{{assessment_pending_retry}}</button></div>
+  <div id="as_pending_table" class="as-table-wrap" hidden><table><thead><tr>
+    <th scope="col">{{assessment_pending_student}}</th>
+    <th scope="col">{{assessment_pending_submission}}</th>
+    <th scope="col">{{assessment_pending_reason}}</th>
+    <th scope="col">{{assessment_open_grading}}</th>
+  </tr></thead><tbody id="as_pending_body"></tbody></table></div>
+  <div id="as_pending_pages" class="as-pages" hidden><span id="as_pending_list_count"></span><div class="as-actions"><button id="as_pending_previous" type="button" class="as-button">{{assessment_previous}}</button><button id="as_pending_next" type="button" class="as-button">{{assessment_next}}</button></div></div>
+</dialog>
+</div>
+

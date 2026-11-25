@@ -1,0 +1,56 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_mulima_analytics/access_activity_rows
+
+    Activity rows of the activity access report for one course.
+
+    Example context (json):
+    {
+        "rows": [{
+            "index": 1, "cmid": 5, "name": "Week 1 quiz", "section": "Week 1", "module": "quiz",
+            "moduletone": "la-ac-mod-quiz", "moduleicon": "fa-question-circle", "modulelabel": "Quiz",
+            "students": 9, "views": "41", "viewtone": "la-ac-view-normal", "hasviews": true, "percent": 50,
+            "hascoverage": true, "coverage": 75, "coveragetone": "la-ac-good"
+        }]
+    }
+}}
+{{#rows}}
+<tr class="la-ac-row">
+    <td class="la-ac-cell la-ac-index">{{index}}</td>
+    <td class="la-ac-cell">
+        <div class="la-ac-person">
+            <div class="la-ac-mod-icon {{moduletone}}"><i class="fa {{moduleicon}}" aria-hidden="true"></i></div>
+            <div><div class="la-ac-name">{{name}}</div><div class="la-ac-secondary">{{section}}</div></div>
+        </div>
+    </td>
+    <td class="la-ac-cell"><span class="la-ac-mod-label">{{modulelabel}}</span></td>
+    <td class="la-ac-cell la-ac-center"><strong>{{students}}</strong></td>
+    <td class="la-ac-cell la-ac-center">
+        {{#hasviews}}<button type="button" class="la-ac-view {{viewtone}} ac-ver" data-cmid="{{cmid}}">{{views}}</button>{{/hasviews}}
+        {{^hasviews}}<span class="la-ac-view {{viewtone}}">{{views}}</span>{{/hasviews}}
+    </td>
+    <td class="col-bar la-ac-cell"><progress class="la-ac-bar" value="{{percent}}" max="100" aria-hidden="true"></progress></td>
+    <td class="la-ac-cell la-ac-center">
+        {{#hascoverage}}<span class="la-ac-coverage {{coveragetone}}">{{coverage}}%</span>{{/hascoverage}}
+        {{^hascoverage}}<span class="la-ac-muted">-</span>{{/hascoverage}}
+    </td>
+    <td class="la-ac-cell la-ac-center">
+        {{#hasviews}}<button type="button" class="ac-ver la-ac-open" data-cmid="{{cmid}}">{{#str}}ver, local_mulima_analytics{{/str}}</button>{{/hasviews}}
+        {{^hasviews}}<span class="la-ac-muted">-</span>{{/hasviews}}
+    </td>
+</tr>
+{{/rows}}

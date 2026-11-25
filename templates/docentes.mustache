@@ -1,0 +1,187 @@
+{{!
+ @template local_mulima_analytics/docentes
+ Static report shell with escaped labels, category names and URLs.
+ categories is a list of id/name pairs. Dynamic rows are populated by AMD.
+}}
+{{!
+    @template local_mulima_analytics/docentes
+
+    Teacher activity report page.
+
+    Context variables are the localised labels and data prepared by the page script.
+
+    Example context (json):
+    {}
+}}
+<div id="doc">
+
+<!-- Header -->
+
+<!-- Filters -->
+<div class="die-card bg-white border border-slate-200 rounded-xl shadow-sm mb-4">
+  <div class="die-card-head flex items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 border-b border-slate-100 rounded-t-xl text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+    <span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      {{filtros}}
+    </span>
+  </div>
+  <div class="die-card-body p-4">
+    <div class="die-filters la-report-filters flex flex-wrap gap-3 items-end">
+      <div class="die-fg flex flex-col gap-1.5 flex-1 min-w-36">
+        <label for="flt_period" class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">{{periodo_execucao}}</label>
+        <select class="die-select w-full text-sm px-3 py-2 border border-slate-200 rounded-lg bg-white text-slate-800 transition-colors" id="flt_period">
+          <option value=""></option>
+          {{#categories}}
+          <option value="{{id}}">{{name}}</option>
+          {{/categories}}
+        </select>
+      </div>
+      <div class="die-fg flex flex-col gap-1.5 flex-1 min-w-36">
+        <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">{{subcategoria}}</label>
+        <div id="flt_cat_tree" class="la-category-tree" role="group" aria-label="{{subcategoria}}"></div><input type="hidden" id="flt_cat" value="">
+      </div>
+      <div class="flex-1 min-w-44" id="dcs_container">{{> local_mulima_analytics/course_picker }}</div>
+      <div class="la-filter-width la-docentes-div-max-width die-fg flex flex-col gap-1.5 flex-1 min-w-36">
+        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1.5">{{period_days}}</label>
+        <select class="die-select w-full text-sm px-3 py-2 border border-slate-200 rounded-lg bg-white text-slate-800 transition-colors" id="flt_range">
+          <option value="7">{{ultimos_x_dias_7}}</option>
+          <option value="30" selected>{{ultimos_x_dias_30}}</option>
+          <option value="90">{{ultimos_x_dias_90}}</option>
+          <option value="365">{{ultimos_x_dias_365}}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Stats -->
+<div class="la-initially-hidden" id="doc_stats">
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 w-full">
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 flex items-start gap-3">
+      <div class="la-docentes-div-background w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4338ca" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="min-w-0 flex-1"><div class="text-2xl font-extrabold text-slate-900 leading-none" id="ds_total">-</div><div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mt-1 break-words">{{docentes_lbl}}</div></div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 flex items-start gap-3">
+      <div class="la-docentes-div-background-2 w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="min-w-0 flex-1"><div class="text-2xl font-extrabold text-slate-900 leading-none" id="ds_active">-</div><div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mt-1 break-words">{{com_actividade}}</div></div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 flex items-start gap-3">
+      <div class="la-docentes-div-background-3 w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      </div>
+      <div class="min-w-0 flex-1"><div class="text-2xl font-extrabold text-slate-900 leading-none" id="ds_idle">-</div><div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mt-1 break-words">{{sem_actividade}}</div></div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 flex items-start gap-3">
+      <div class="la-docentes-div-background-4 w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <div class="min-w-0 flex-1"><div class="text-2xl font-extrabold text-slate-900 leading-none" id="ds_graded">-</div><div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mt-1 break-words">{{doc_assign_corrected}}</div><div class="dc-assign-meta" id="ds_grading_summary"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Results -->
+<div class="la-initially-hidden die-card bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden mb-4" id="doc_results">
+  <div class="die-card-head flex items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+    <span class="la-docentes-span-display">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>{{docentes_lbl}}<span class="la-docentes-doc-count" id="doc_count"></span>
+    </span>
+    <div class="la-docentes-div-display">
+    <div class="la-docentes-div-position">
+      <svg class="la-docentes-svg-position" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="la-docentes-srch-doc" type="text" id="srch_doc" placeholder="{{search_teacher_course}}">
+    </div>
+    <button class="la-initially-hidden die-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer" id="btn_demails">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>{{copiar_emails}}</button>
+    <button class="la-initially-hidden die-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-white bg-green-600 hover:bg-green-700 transition-colors cursor-pointer border-0" id="btn_xls">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>{{exportar_xlsx}}</button>
+    </div>
+  </div>
+  <div id="doc_loading" class="la-initially-hidden die-empty text-center py-12 px-6 text-slate-400"><div class="die-spin w-5 h-5 rounded-full"></div><br>{{loading_teachers}}</div>
+  <div id="doc_empty" class="la-initially-hidden die-empty text-center py-12 px-6 text-slate-400">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    <div>{{no_teachers_scope}}</div>
+  </div>
+  <div class="la-initially-hidden la-docentes-doc-chips" id="doc_chips">
+    <span class="dc-fchip on" data-f="">{{todos}} <span class="n" id="dch_t">0</span></span>
+    <span class="dc-fchip" data-f="act">{{com_actividade}} <span class="n" id="dch_a">0</span></span>
+    <span class="dc-fchip" data-f="idle">{{sem_actividade}} <span class="n" id="dch_i">0</span></span>
+  </div>
+  <div class="la-initially-hidden" id="doc_table_wrap">
+    <div class="dc-metric-guides">
+    <details class="dc-forum-help">
+      <summary>{{score_section}}</summary>
+      <p>{{score_rules_help}}</p>
+      <p>{{score_logs_help}}</p>
+      <p>{{course_access_source_help}}</p>
+      <p id="doc_score_rules"></p>
+      {{#canconfigure}}
+      <a href="{{scoreconfig}}">{{score_configure}}</a>
+      {{/canconfigure}}
+    </details>
+    <details class="dc-forum-help">
+      <summary>{{doc_assign_title}}</summary>
+      <p>{{doc_assign_help}}</p>
+      <p>{{doc_assign_groups_help}}</p>
+      <p id="doc_assign_window"></p>
+    </details>
+    <details class="dc-forum-help">
+      <summary>{{doc_forum_title}}</summary>
+      <p>{{doc_forum_help}}</p>
+      <p id="doc_forum_window"></p>
+    </details>
+    </div>
+    <div class="la-docentes-div-overflow-x dc-table-scroll">
+    <table class="die-t w-full border-collapse text-xs">
+      <thead><tr>
+        <th class="la-docentes-th-width">#</th>
+        <th class="sortable" data-k="fullname">{{docente}}<span class="arr">▼</span></th>
+        <th class="dc-course-cell">{{disciplinas_s}}</th>
+        <th class="num sortable" data-k="activities">
+          <div>{{actividades}}</div><div class="la-docentes-div-font-size">{{criadas}}</div>
+        </th>
+        <th class="num sortable dc-hide-sm" data-k="resources">
+          <div>{{recursos}}</div><div class="la-docentes-div-font-size">{{publicados}}</div>
+        </th>
+        <th class="num sortable" data-k="grading_percent">
+          <div>{{trabalhos}}<span class="arr">▼</span></div><div class="la-docentes-div-font-size">{{doc_assign_progress}}</div>
+        </th>
+        <th class="num sortable" data-k="forum_posts">
+          <div>{{doc_forum_title}}<span class="arr">▼</span></div>
+          <div class="la-docentes-div-font-size">{{doc_forum_messages}}</div>
+        </th>
+        <th class="num sortable dc-hide-sm" data-k="last_ts">{{ultimo_acesso}}<span class="arr">▼</span></th>
+        <th class="num dc-hide-sm">{{score_progress}}</th>
+        <th class="la-docentes-th-width-2 num sortable act" data-k="score">{{pontuacao}}<span class="arr">▼</span></th>
+      </tr></thead>
+      <tbody id="doc_tbody"></tbody>
+    </table>
+    </div>
+    <div class="flex flex-wrap gap-4 text-xs text-slate-500 px-4 py-3 border-t border-slate-100">
+      <span class="flex items-center gap-1.5"><span class="la-docentes-span-background w-2 h-2 rounded-full"></span>{{high_activity}}</span>
+      <span class="flex items-center gap-1.5"><span class="la-docentes-span-background-2 w-2 h-2 rounded-full"></span>{{moderate_activity}}</span>
+      <span class="flex items-center gap-1.5"><span class="la-docentes-span-background-3 w-2 h-2 rounded-full"></span>{{low_activity}}</span>
+      <span class="la-docentes-doc-score-formula" id="doc_score_formula"></span>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<dialog id="doc-score-dialog" aria-labelledby="doc-score-title">
+  <div class="score-dialog-head">
+    <h2 id="doc-score-title">{{score_dialog_title}}</h2>
+    <button class="score-close" type="button">{{score_close}}</button>
+  </div>
+  <div class="score-dialog-body" id="doc-score-body"></div>
+</dialog>
+
+
+
+  

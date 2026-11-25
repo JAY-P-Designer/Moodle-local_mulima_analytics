@@ -2,9 +2,18 @@
 
 A local Moodle plugin for monitoring course activity, assessments, student inactivity, teacher participation and attendance. It uses data already stored in Moodle.
 
-**Release:** 1.3.0 · **Languages:** English and Portuguese
+**Release:** 1.4.0 · **Languages:** English and Portuguese
 
-[Installation](#installation) · [Reports](#reports) · [Marketplace review](#marketplace-review-mmr-402) · [Compatibility and testing](#compatibility-and-testing) · [Português](README_PT.md)
+[Installation](#installation) · [Reports](#reports) · [Compatibility and testing](#compatibility-and-testing) · [Português](README_PT.md)
+
+## Requirements
+
+- Moodle 4.5 or later.
+- Moodle cron, for the scheduled task that builds the access index used by the **Accesses** report.
+- Video statistics only: Page activities that embed a **Streamable** video. Playback time and the
+  video inventory work only with Streamable embeds (the plugin listens to the Streamable player's
+  `player.js` messages). No Streamable account or API credentials are needed, and no report data
+  is sent to Streamable or to any other external service.
 
 ## Reports
 
@@ -12,7 +21,7 @@ A local Moodle plugin for monitoring course activity, assessments, student inact
 | --- | --- | --- |
 | Dashboard | Platform overview, assessment status and links to courses | `index.php` |
 | Accesses | Activity views and participating students | `acessos.php` |
-| Coverage | Assessment points, grading progress and pending submissions | `cobertura.php` |
+| Scores | Assessment points, grading progress and pending submissions | `cobertura.php` |
 | Assessments | Assessment readiness, pending grading, courses without assessments and teacher contact options | `avaliacoes.php` |
 | At risk | Inactivity within courses or across the platform; platform mode counts unique students | `risco.php` |
 | Teachers | Activities, resources, submissions, forum participation and configurable scoring | `docentes.php` |
@@ -49,34 +58,35 @@ Use **Settings** to manage teacher scoring, institution details, logos and repor
 
 Review role permissions before granting access to reports containing personal data. See the [privacy documentation](PRIVACY.md).
 
-## Marketplace review (MMR-402)
-
-Version 1.3.0 addresses feedback on the original 1.0.0 submission:
-
-- **Templates, JavaScript and CSS:** The main report screens use Mustache templates and AMD modules. Static inline styles moved to plugin stylesheets, and report styles are scoped to reduce conflicts with Moodle themes. Some dynamic report rows are still generated in JavaScript.
-- **Configuration and AJAX:** Configuration uses Moodle APIs instead of direct access to `config_plugins`. The main reports and attendance availability checks use Moodle external services for AJAX requests.
-- **Logs and performance:** The Teachers report and the scheduled access index use Moodle's standard log reader in bounded batches. A direct single-row lookup remains during privacy erasure to prevent deleted access summaries from being rebuilt from existing logs.
-- **Component and documentation:** The component remains `local_mulima_analytics`. The Portuguese code comments identified in the review were translated into English, and the release documentation was updated.
-
 ## Compatibility and testing
 
 | Item | Details |
 | --- | --- |
 | Component | `local_mulima_analytics` |
-| Internal version | `2026110420` |
-| Minimum declared Moodle version | 4.5 (`2024100700`) |
-| Moodle version tested with plugin build `2026110420` | 4.5 |
-| Moodle build tested with plugin build `2026110418` | 5.2.3+ (Build 20260916) |
+| Release | 1.4.0 (`2026112500`) |
+| Minimum Moodle version | 4.5 (`2024100700`) |
 
-On Moodle 5.2.3+ (Build 20260916), the **1.3.0 ZIP (build 2026110418)** passed clean installation, upgrade without uninstalling, and checks of the main reports and exports. The scheduled access indexing task ran successfully.
+Course backups that include user data contain the playback sessions of Page activities; restore maps
+them to the new activity and users. The access index is rebuilt from the standard log and is not
+backed up.
 
-Automated checks on build `2026110418` passed for localisation, privacy, access indexing and attendance services. ZIP integrity and the Moodle 4.5 minimum were verified for build `2026110420`. The maintainer confirmed that build `2026110420` was tested and worked as expected on Moodle 4.5. See [TESTING.md](TESTING.md) and the [1.3.0 release notes](RELEASE_1.3.0.md).
+PHPUnit tests are in `tests/`:
+
+```sh
+vendor/bin/phpunit --testsuite local_mulima_analytics_testsuite
+```
+
+JavaScript sources are ES6 modules in `amd/src`. Rebuild `amd/build` with Moodle's tooling:
+
+```sh
+npx grunt amd --root=local/mulima_analytics
+```
+
+See [CHANGES.md](CHANGES.md) for the release history and [PRIVACY.md](PRIVACY.md) for the data inventory.
 
 ## Licence and support
 
 Copyright © 2026 Joaquim Pascoal Mulima Junior. Distributed under GNU GPL version 3 or later (`GPL-3.0-or-later`); see [COPYING.txt](COPYING.txt). This edition has no screen watermark or watermark removal offer.
 
 **Support:** [Email](mailto:joaquimmulima.ab@gmail.com) · [WhatsApp](https://wa.me/258842008122)
-
-Earlier release notes are available in `docs/history`.
 

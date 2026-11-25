@@ -1,0 +1,38 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_mulima_analytics/course_picker
+
+    Searchable course picker. Behaviour is added by the local_mulima_analytics/course_picker module.
+
+    Example context (json):
+    {}
+}}
+<label class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block mb-1.5" for="dcs_inp">{{#str}}disciplina, local_mulima_analytics{{/str}}</label>
+<div class="dcs-wrap">
+    <div class="dcs-input-row disabled" id="dcs_row">
+        <span class="dcs-icon"><i class="fa fa-search" aria-hidden="true"></i></span>
+        <input class="dcs-inp" id="dcs_inp" type="text" placeholder="" autocomplete="off" disabled>
+        <span class="dcs-badge la-initially-hidden" id="dcs_badge"></span>
+        <div class="dcs-spin la-initially-hidden" id="dcs_spin"></div>
+        <button type="button" class="dcs-clear" id="dcs_clear" title="{{#str}}clear, local_mulima_analytics{{/str}}" aria-label="{{#str}}clear, local_mulima_analytics{{/str}}">&#x2715;</button>
+    </div>
+    <div class="dcs-drop la-initially-hidden" id="dcs_drop">
+        <div class="dcs-drop-search" id="dcs_drop_hdr"></div>
+        <div class="dcs-drop-list" id="dcs_list" role="listbox"></div>
+        <div class="dcs-drop-count la-initially-hidden" id="dcs_count"></div>
+    </div>
+</div>

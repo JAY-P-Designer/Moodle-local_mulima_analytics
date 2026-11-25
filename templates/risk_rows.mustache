@@ -1,0 +1,56 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle. If not, see <https://www.gnu.org/licenses/>.
+{{!
+    @template local_mulima_analytics/risk_rows
+
+    Student rows of the students at risk report.
+
+    Example context (json):
+    {
+        "rows": [{
+            "index": 1, "userid": 4, "avatar": "rk-avatar-3", "initials": "JL", "fullname": "Joana Lopes",
+            "email": "joana@example.com", "course": "Mathematics", "category": "2026", "phone": "",
+            "lastaccess": "", "level": "c", "levelclass": "rk-lvl-c", "levellabel": "Critical",
+            "hasdays": true, "days": 30
+        }]
+    }
+}}
+{{#rows}}
+<tr>
+    <td class="rk-secondary">{{index}}</td>
+    <td>
+        <div class="rk-person">
+            <div class="rk-avatar {{avatar}}">{{initials}}</div>
+            <div class="rk-person-info"><div class="rk-name">{{fullname}}</div><div class="rk-secondary">{{email}}</div></div>
+        </div>
+    </td>
+    <td class="rk-course">{{course}}</td>
+    <td class="rk-hide-sm rk-secondary">{{category}}</td>
+    <td class="rk-hide-sm rk-phone">{{#phone}}{{phone}}{{/phone}}{{^phone}}<span class="rk-missing">-</span>{{/phone}}</td>
+    <td class="rk-hide-sm rk-access-date">
+        {{#lastaccess}}{{lastaccess}}{{/lastaccess}}
+        {{^lastaccess}}<span class="rk-never">{{#str}}risk_no_access_record, local_mulima_analytics{{/str}}</span>{{/lastaccess}}
+    </td>
+    <td class="rk-center">
+        {{#hasdays}}<strong class="rk-days rk-days-{{level}}">{{days}}</strong><span class="rk-days-unit"> {{#str}}days, local_mulima_analytics{{/str}}</span>{{/hasdays}}
+        {{^hasdays}}<strong class="rk-days rk-days-{{level}}">{{#str}}not_available, local_mulima_analytics{{/str}}</strong><span class="rk-days-unit"></span>{{/hasdays}}
+    </td>
+    <td class="rk-center"><span class="rk-lvl {{levelclass}}">{{levellabel}}</span></td>
+    <td class="rk-center">
+        <button type="button" class="rk-msg-btn" data-uid="{{userid}}"><i class="fa fa-comment-o" aria-hidden="true"></i> {{#str}}mensagem, local_mulima_analytics{{/str}}</button>
+    </td>
+</tr>
+{{/rows}}
