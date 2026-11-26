@@ -1,5 +1,12 @@
 # Changes
 
+## 1.4.2
+
+The Scores report offers two spreadsheet exports. The simple export has one row per assessment with the course,
+category, assessment, type, findings and visibility, course teachers, and a new column listing every assessment
+of the course that still has pending grading with the number of students waiting (groups for group
+assignments). The full export keeps all detail columns.
+
 ## 1.4.1
 
 Teachers are the participants of a course with a teaching role: an editing or non-editing teacher (or a

@@ -2,7 +2,7 @@
 
 Plugin local do Moodle para acompanhar a actividade nas disciplinas, as avaliações, a inactividade dos estudantes, a participação dos docentes e as listas de presença. Usa apenas dados já guardados no Moodle.
 
-**Versão:** 1.4.1 · **Idiomas:** inglês e português
+**Versão:** 1.4.2 · **Idiomas:** inglês e português
 
 [Instalação](#instalação) · [Relatórios](#relatórios) · [Compatibilidade e testes](#compatibilidade-e-testes) · [English](README.md)
 
@@ -61,7 +61,7 @@ Reveja as permissões dos papéis antes de dar acesso a relatórios com dados pe
 | Item | Detalhes |
 | --- | --- |
 | Componente | `local_mulima_analytics` |
-| Versão | 1.4.1 (`2026112600`) |
+| Versão | 1.4.2 (`2026112601`) |
 | Moodle mínimo | 4.5 (`2024100700`) |
 
 As cópias de segurança das disciplinas com dados de utilizadores incluem as sessões de reprodução das actividades Página; o restauro associa-as à nova actividade e aos utilizadores. O índice de acessos é reconstruído a partir do registo padrão e não é incluído nas cópias.

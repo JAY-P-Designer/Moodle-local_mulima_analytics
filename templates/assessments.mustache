@@ -75,7 +75,8 @@
     <button type="button" id="as_notices" class="as-button" disabled>{{assessment_notices}}</button>
     <button type="button" id="as_emails" class="as-button" disabled>{{copiar_emails}}</button>
     {{#canexport}}
-    <button type="button" id="as_export" class="as-button primary" disabled>{{exportar_xlsx}}</button>
+    <button type="button" id="as_export_simple" class="as-button primary" data-mode="simple" disabled>{{assessment_export_simple}}</button>
+    <button type="button" id="as_export" class="as-button primary" data-mode="full" disabled>{{assessment_export_full}}</button>
     {{/canexport}}
   </div>
   <details class="as-help"><summary>{{assessment_reading}}</summary><p>{{assessment_help}}</p><p>{{assessment_grading_help}}</p><p>{{assessment_teacher_help}}</p></details>

@@ -385,6 +385,28 @@ final class assessment_report {
     }
 
     /**
+     * Assessments with pending grading, listed per course with the number of students waiting.
+     *
+     * Group assignments count submitted groups, as in the grading progress.
+     *
+     * @param array $rows All report rows.
+     * @return array Lines such as "Assignment: 3", keyed by course ID, in report order.
+     */
+    public static function pending_by_course(array $rows): array {
+        $result = [];
+        foreach ($rows as $row) {
+            $pending = (int)($row['grading']['pending'] ?? 0);
+            if ($row['modname'] === 'none' || $pending < 1) {
+                continue;
+            }
+            $key = $row['grading']['unit'] === 'groups' ? 'assessment_pending_list_groups' : 'assessment_pending_list_item';
+            $a = (object)['name' => $row['name'], 'count' => $pending];
+            $result[$row['courseid']][] = get_string($key, 'local_mulima_analytics', $a);
+        }
+        return $result;
+    }
+
+    /**
      * Scope totals: an assessment with two issues is counted only once in attention.
      */
     public static function stats(array $rows): array {

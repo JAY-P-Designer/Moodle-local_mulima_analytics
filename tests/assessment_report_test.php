@@ -204,4 +204,22 @@ final class assessment_report_test extends \advanced_testcase {
         $this->setAdminUser();
         $this->assertTrue(access::can_view('assessments'));
     }
+
+    public function test_pending_by_course_lists_assessments_with_pending_grading(): void {
+        $this->resetAfterTest();
+        $grading = function (int $pending, string $unit = 'submissions'): array {
+            return ['pending' => $pending, 'unit' => $unit];
+        };
+        $rows = [
+            ['courseid' => 1, 'modname' => 'assign', 'name' => 'TPC 1', 'grading' => $grading(3)],
+            ['courseid' => 1, 'modname' => 'assign', 'name' => 'TPC 2', 'grading' => $grading(0)],
+            ['courseid' => 1, 'modname' => 'quiz', 'name' => 'Teste 1', 'grading' => $grading(2, 'attempts')],
+            ['courseid' => 2, 'modname' => 'assign', 'name' => 'Grupo', 'grading' => $grading(1, 'groups')],
+            ['courseid' => 3, 'modname' => 'none', 'name' => '', 'grading' => $grading(0)],
+        ];
+        $this->assertSame([
+            1 => ['TPC 1: 3', 'Teste 1: 2'],
+            2 => ['Grupo: 1 groups'],
+        ], assessment_report::pending_by_course($rows));
+    }
 }
