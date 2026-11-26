@@ -2,7 +2,7 @@
 
 A local Moodle plugin for monitoring course activity, assessments, student inactivity, teacher participation and attendance. It uses data already stored in Moodle.
 
-**Release:** 1.4.0 · **Languages:** English and Portuguese
+**Release:** 1.4.1 · **Languages:** English and Portuguese
 
 [Installation](#installation) · [Reports](#reports) · [Compatibility and testing](#compatibility-and-testing) · [Português](README_PT.md)
 
@@ -63,7 +63,7 @@ Review role permissions before granting access to reports containing personal da
 | Item | Details |
 | --- | --- |
 | Component | `local_mulima_analytics` |
-| Release | 1.4.0 (`2026112500`) |
+| Release | 1.4.1 (`2026112600`) |
 | Minimum Moodle version | 4.5 (`2024100700`) |
 
 Course backups that include user data contain the playback sessions of Page activities; restore maps

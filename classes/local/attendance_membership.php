@@ -200,10 +200,11 @@ final class attendance_membership {
             $result[(int)$courseid] = [];
         }
         $roles = array_unique(array_merge([$defaultrole], roles::teachers()));
+        [$enrolsql, $enrolparams] = course_teachers::enrolled_sql('gm.userid', 'g.courseid');
         foreach (array_chunk(array_keys($result), self::BATCH) as $batch) {
             [$rolesql, $params] = $DB->get_in_or_equal($roles, SQL_PARAMS_NAMED, 'teacher');
             [$coursesql, $courseparams] = $DB->get_in_or_equal($batch, SQL_PARAMS_NAMED, 'mtc');
-            $params += $courseparams + ['ctxlevel' => CONTEXT_COURSE];
+            $params += $courseparams + $enrolparams + ['ctxlevel' => CONTEXT_COURSE];
             $records = $DB->get_recordset_sql(
                 "SELECT gm.id, g.courseid, gm.groupid, u.firstname, u.lastname
                    FROM {groups_members} gm
@@ -216,6 +217,7 @@ final class attendance_membership {
                          WHERE ra.userid = gm.userid AND ra.contextid = ctx.id
                            AND ra.roleid $rolesql
                     )
+                    AND u.suspended = 0 AND $enrolsql
                ORDER BY u.lastname, u.firstname, gm.id",
                 $params
             );

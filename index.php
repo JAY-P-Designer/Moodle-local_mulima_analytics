@@ -124,23 +124,12 @@ if (!empty($courseids)) {
     }
 
     // Teachers.
-    [$ci3, $cp3] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'a3');
-    $teacherroleids = \local_mulima_analytics\local\roles::teachers() ?: [0];
-    [$trsql, $trparams] = $DB->get_in_or_equal($teacherroleids, SQL_PARAMS_NAMED, 'tr');
-    $sql = "SELECT ra.id as raid, ctx.instanceid as cid, u.firstname, u.lastname
-              FROM {role_assignments} ra
-              JOIN {context} ctx ON ctx.id = ra.contextid AND ctx.contextlevel = 50
-              JOIN {user} u ON u.id = ra.userid AND u.deleted = 0
-             WHERE ra.roleid $trsql AND ctx.instanceid $ci3
-          ORDER BY u.lastname";
-    foreach ($DB->get_records_sql($sql, array_merge($trparams, $cp3)) as $t) {
-        $k = (int)$t->cid;
-        $n = $t->firstname . ' ' . $t->lastname;
-        if (!isset($teachers[$k])) {
-            $teachers[$k] = [];
-        }
-        if (!in_array($n, $teachers[$k])) {
-            $teachers[$k][] = $n;
+    foreach (\local_mulima_analytics\local\course_teachers::for_courses($courseids) as $k => $records) {
+        foreach ($records as $t) {
+            $n = $t->firstname . ' ' . $t->lastname;
+            if (!in_array($n, $teachers[$k] ?? [])) {
+                $teachers[$k][] = $n;
+            }
         }
     }
 }

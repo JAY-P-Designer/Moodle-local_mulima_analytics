@@ -211,30 +211,13 @@ final class coverage_report {
     }
 
     /**
-     * Load directly assigned teaching staff once per batch, deduplicated by user ID.
+     * Teachers of each course: teaching role in the course itself and an active enrolment.
      */
     private static function teachers(array $courseids): array {
-        global $DB;
-        $roleids = roles::teachers();
-        if (!$courseids || !$roleids) {
-            return [];
-        }
         $result = [];
-        foreach (array_chunk($courseids, 200) as $batch) {
-            [$coursesql, $params] = $DB->get_in_or_equal($batch, SQL_PARAMS_NAMED, 'covcourse');
-            [$rolesql, $roleparams] = $DB->get_in_or_equal($roleids, SQL_PARAMS_NAMED, 'covrole');
-            $records = $DB->get_records_sql(
-                "SELECT ra.id, ctx.instanceid AS courseid, u.id AS userid, u.firstname, u.lastname
-                   FROM {role_assignments} ra
-                   JOIN {context} ctx ON ctx.id = ra.contextid AND ctx.contextlevel = 50
-                   JOIN {user} u ON u.id = ra.userid AND u.deleted = 0
-                  WHERE ctx.instanceid $coursesql AND ra.roleid $rolesql
-               ORDER BY ctx.instanceid, u.lastname, u.firstname, u.id",
-                array_merge($params, $roleparams)
-            );
-            foreach ($records as $teacher) {
-                $result[(int)$teacher->courseid][(int)$teacher->userid] =
-                    trim($teacher->firstname . ' ' . $teacher->lastname);
+        foreach (course_teachers::for_courses($courseids) as $courseid => $records) {
+            foreach ($records as $userid => $record) {
+                $result[$courseid][$userid] = trim($record->firstname . ' ' . $record->lastname);
             }
         }
         return $result;

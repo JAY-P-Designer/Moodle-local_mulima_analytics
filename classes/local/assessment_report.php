@@ -366,58 +366,21 @@ final class assessment_report {
     }
 
     /**
-     * Return active, non-deleted teaching-role holders in batches, de-duplicated per course.
+     * Teachers of each course: teaching role in the course itself and an active enrolment.
      */
     private static function teachers(array $courseids): array {
-        global $DB;
-        $roleids = roles::teachers();
-        if (!$roleids) {
-            return [];
-        }
-        $ancestors = [];
-        foreach (array_chunk($courseids, self::BATCH) as $ids) {
-            [$insql, $params] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED, 'actx');
-            foreach (
-                $DB->get_records_sql(
-                    "SELECT id, instanceid, path FROM {context}
-                  WHERE contextlevel = :acourselevel AND instanceid $insql",
-                    array_merge($params, ['acourselevel' => CONTEXT_COURSE])
-                ) as $context
-            ) {
-                foreach (explode('/', trim($context->path, '/')) as $ancestor) {
-                    $ancestors[(int)$ancestor][(int)$context->instanceid] = true;
-                }
-            }
-        }
-        [$rolesql, $roleparams] = $DB->get_in_or_equal($roleids, SQL_PARAMS_NAMED, 'arole');
         $teachers = [];
-        foreach (array_chunk(array_keys($ancestors), self::BATCH) as $ids) {
-            [$insql, $params] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED, 'ateacher');
-            $records = $DB->get_records_sql(
-                "SELECT ra.id, ra.contextid, u.id AS userid, u.firstname, u.lastname,
-                        u.firstnamephonetic, u.lastnamephonetic, u.middlename, u.alternatename, u.email
-                   FROM {role_assignments} ra JOIN {user} u ON u.id = ra.userid
-                  WHERE ra.contextid $insql AND ra.roleid $rolesql AND u.deleted = 0 AND u.suspended = 0
-               ORDER BY u.lastname, u.firstname, u.id",
-                array_merge($params, $roleparams)
-            );
+        foreach (course_teachers::for_courses($courseids) as $courseid => $records) {
             foreach ($records as $record) {
-                $teacher = [
-                    'id' => (int)$record->userid, 'name' => fullname($record),
+                $teachers[$courseid][] = [
+                    'id' => (int)$record->id, 'name' => fullname($record),
                     'email' => validate_email($record->email) ? $record->email : '',
                 ];
-                foreach ($ancestors[(int)$record->contextid] as $cid => $unused) {
-                    $teachers[$cid][$teacher['id']] = $teacher;
-                }
             }
-        }
-        foreach ($teachers as &$list) {
-            $list = array_values($list);
-            usort($list, function ($a, $b) {
+            usort($teachers[$courseid], function ($a, $b) {
                 return strcmp($a['name'], $b['name']) ?: ($a['id'] <=> $b['id']);
             });
         }
-        unset($list);
         return $teachers;
     }
 

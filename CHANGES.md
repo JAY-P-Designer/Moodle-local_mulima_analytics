@@ -1,5 +1,13 @@
 # Changes
 
+## 1.4.1
+
+Teachers are the participants of a course with a teaching role: an editing or non-editing teacher (or a
+custom role based on them) assigned in the course itself, with an active enrolment in that course. Site and
+category roles based on the teacher archetype (for example, support staff roles) and users who are not enrolled
+in the course are no longer listed as its teachers. The rule is shared by the Dashboard, Scores, Teachers and
+Attendance reports and their exports. Attendance lists now include non-editing teachers enrolled in the course.
+
 ## 1.4.0
 
 Plugin review remediation. No report calculation, permission model or stored data format changes.

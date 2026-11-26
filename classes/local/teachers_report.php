@@ -59,32 +59,26 @@ final class teachers_report {
         if (!$courseids) {
             return [];
         }
-        // ── Teacher roles ──────────────────────────────────────────
-        $teacherroleids = [];
-        foreach (['editingteacher', 'teacher', 'manager'] as $shortname) {
-            $rid = $DB->get_field('role', 'id', ['shortname' => $shortname]);
-            if ($rid) {
-                $teacherroleids[] = (int)$rid;
-            }
-        }
-        if (empty($teacherroleids)) {
-            $teacherroleids = [3, 4];
-        }
-
         // ── 1. All (teacher, course) pairs in ONE query ────────────
+        // Teachers hold a teaching role in the course itself and an active enrolment in it.
+        $teacherroleids = roles::teachers();
+        if (empty($teacherroleids)) {
+            return [];
+        }
         [$cinsql, $cinparams] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'co');
         [$rinsql, $rinparams] = $DB->get_in_or_equal($teacherroleids, SQL_PARAMS_NAMED, 'rr');
+        [$enrolsql, $enrolparams] = course_teachers::enrolled_sql('u.id', 'c.id');
         $pairs = $DB->get_records_sql(
             "SELECT DISTINCT " . $DB->sql_concat('u.id', "'_'", 'ctx.instanceid') . " AS rk,
                     u.id AS userid, u.firstname, u.lastname, u.email,
                     ctx.instanceid AS courseid, c.fullname AS coursename, ula.timeaccess AS courseaccess
              FROM {role_assignments} ra
              JOIN {context} ctx ON ctx.id = ra.contextid AND ctx.contextlevel = 50
-             JOIN {user} u ON u.id = ra.userid AND u.deleted = 0
+             JOIN {user} u ON u.id = ra.userid AND u.deleted = 0 AND u.suspended = 0
              JOIN {course} c ON c.id = ctx.instanceid
           LEFT JOIN {user_lastaccess} ula ON ula.userid = u.id AND ula.courseid = c.id
-             WHERE ctx.instanceid $cinsql AND ra.roleid $rinsql",
-            array_merge($cinparams, $rinparams)
+             WHERE ctx.instanceid $cinsql AND ra.roleid $rinsql AND $enrolsql",
+            array_merge($cinparams, $rinparams, $enrolparams)
         );
 
         if (empty($pairs)) {

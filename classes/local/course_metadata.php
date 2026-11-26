@@ -60,18 +60,11 @@ final class course_metadata {
                     'categoryname' => $row->categoryname ?? '', 'pathids' => $pathids,
                     'pathnames' => [], 'teachers' => []];
             }
-            $params['teacherrole'] = $teacherrole;
-            $teachers = $DB->get_records_sql("SELECT DISTINCT " . $DB->sql_concat('ctx.instanceid', "'_'", 'u.id') . " AS rk,
-                    ctx.instanceid AS courseid, u.id, u.firstname, u.lastname
-                FROM {role_assignments} ra
-                JOIN {context} ctx ON ctx.id = ra.contextid AND ctx.contextlevel = 50
-                JOIN {user} u ON u.id = ra.userid AND u.deleted = 0
-                WHERE ctx.instanceid $insql AND ra.roleid = :teacherrole
-                ORDER BY ctx.instanceid, u.lastname, u.firstname, u.id", $params);
+        }
+        $roleids = array_values(array_unique(array_merge([$teacherrole], roles::teachers())));
+        foreach (course_teachers::for_courses(array_keys($result), $roleids) as $courseid => $teachers) {
             foreach ($teachers as $teacher) {
-                if (isset($result[$teacher->courseid])) {
-                    $result[$teacher->courseid]['teachers'][] = $teacher->firstname . ' ' . $teacher->lastname;
-                }
+                $result[$courseid]['teachers'][] = $teacher->firstname . ' ' . $teacher->lastname;
             }
         }
         $names = [];
