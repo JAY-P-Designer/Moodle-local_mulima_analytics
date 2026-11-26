@@ -366,44 +366,59 @@ final class assessment_report {
     }
 
     /**
-     * Teachers of each course: teaching role in the course itself and an active enrolment.
+     * Return active, non-deleted teaching-role holders in batches, de-duplicated per course.
      */
     private static function teachers(array $courseids): array {
+        global $DB;
+        $roleids = roles::teachers();
+        if (!$roleids) {
+            return [];
+        }
+        $ancestors = [];
+        foreach (array_chunk($courseids, self::BATCH) as $ids) {
+            [$insql, $params] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED, 'actx');
+            foreach (
+                $DB->get_records_sql(
+                    "SELECT id, instanceid, path FROM {context}
+                  WHERE contextlevel = :acourselevel AND instanceid $insql",
+                    array_merge($params, ['acourselevel' => CONTEXT_COURSE])
+                ) as $context
+            ) {
+                foreach (explode('/', trim($context->path, '/')) as $ancestor) {
+                    $ancestors[(int)$ancestor][(int)$context->instanceid] = true;
+                }
+            }
+        }
+        [$rolesql, $roleparams] = $DB->get_in_or_equal($roleids, SQL_PARAMS_NAMED, 'arole');
         $teachers = [];
-        foreach (course_teachers::for_courses($courseids) as $courseid => $records) {
+        foreach (array_chunk(array_keys($ancestors), self::BATCH) as $ids) {
+            [$insql, $params] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED, 'ateacher');
+            $records = $DB->get_records_sql(
+                "SELECT ra.id, ra.contextid, u.id AS userid, u.firstname, u.lastname,
+                        u.firstnamephonetic, u.lastnamephonetic, u.middlename, u.alternatename, u.email
+                   FROM {role_assignments} ra JOIN {user} u ON u.id = ra.userid
+                  WHERE ra.contextid $insql AND ra.roleid $rolesql AND u.deleted = 0 AND u.suspended = 0
+               ORDER BY u.lastname, u.firstname, u.id",
+                array_merge($params, $roleparams)
+            );
             foreach ($records as $record) {
-                $teachers[$courseid][] = [
-                    'id' => (int)$record->id, 'name' => fullname($record),
+                $teacher = [
+                    'id' => (int)$record->userid, 'name' => fullname($record),
                     'email' => validate_email($record->email) ? $record->email : '',
                 ];
+                foreach ($ancestors[(int)$record->contextid] as $cid => $unused) {
+                    $teachers[$cid][$teacher['id']] = $teacher;
+                }
             }
-            usort($teachers[$courseid], function ($a, $b) {
+        }
+        foreach ($teachers as &$list) {
+            $list = array_values($list);
+            usort($list, function ($a, $b) {
                 return strcmp($a['name'], $b['name']) ?: ($a['id'] <=> $b['id']);
             });
         }
+        unset($list);
         return $teachers;
-    }
-
-    /**
-     * Assessments with pending grading, listed per course with the number of students waiting.
-     *
-     * Group assignments count submitted groups, as in the grading progress.
-     *
-     * @param array $rows All report rows.
-     * @return array Lines such as "Assignment: 3", keyed by course ID, in report order.
-     */
-    public static function pending_by_course(array $rows): array {
-        $result = [];
-        foreach ($rows as $row) {
-            $pending = (int)($row['grading']['pending'] ?? 0);
-            if ($row['modname'] === 'none' || $pending < 1) {
-                continue;
-            }
-            $key = $row['grading']['unit'] === 'groups' ? 'assessment_pending_list_groups' : 'assessment_pending_list_item';
-            $a = (object)['name' => $row['name'], 'count' => $pending];
-            $result[$row['courseid']][] = get_string($key, 'local_mulima_analytics', $a);
-        }
-        return $result;
     }
 
     /**

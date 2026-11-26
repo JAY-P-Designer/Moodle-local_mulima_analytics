@@ -97,7 +97,7 @@ final class assessment_report_test extends \advanced_testcase {
         }
     }
 
-    public function test_teachers_are_enrolled_course_teachers_without_duplicates(): void {
+    public function test_teachers_include_custom_roles_and_inheritance_without_duplicates(): void {
         global $DB;
         [$period, $category, $course] = $this->scope();
         $generator = $this->getDataGenerator();
@@ -114,11 +114,10 @@ final class assessment_report_test extends \advanced_testcase {
         role_assign($role, $inherited->id, \context_coursecat::instance($category->id)->id);
         role_assign($managerrole, $manager->id, \context_course::instance($course->id)->id);
         $customrole = $generator->create_role(['shortname' => 'assessmentcustom', 'archetype' => 'editingteacher']);
-        $generator->enrol_user($custom->id, $course->id, $customrole);
+        role_assign($customrole, $custom->id, \context_course::instance($course->id)->id);
         $report = assessment_report::get((int)$period->id, (int)$category->id);
-        // Category-level roles and managers are not teachers of the course.
         $this->assertEqualsCanonicalizing(
-            [(int)$teacher->id, (int)$custom->id],
+            [(int)$teacher->id, (int)$inherited->id, (int)$custom->id],
             array_column($report['teachers'][$course->id], 'id')
         );
     }
@@ -203,23 +202,5 @@ final class assessment_report_test extends \advanced_testcase {
         $this->assertFalse(access::can_view('assessments'));
         $this->setAdminUser();
         $this->assertTrue(access::can_view('assessments'));
-    }
-
-    public function test_pending_by_course_lists_assessments_with_pending_grading(): void {
-        $this->resetAfterTest();
-        $grading = function (int $pending, string $unit = 'submissions'): array {
-            return ['pending' => $pending, 'unit' => $unit];
-        };
-        $rows = [
-            ['courseid' => 1, 'modname' => 'assign', 'name' => 'TPC 1', 'grading' => $grading(3)],
-            ['courseid' => 1, 'modname' => 'assign', 'name' => 'TPC 2', 'grading' => $grading(0)],
-            ['courseid' => 1, 'modname' => 'quiz', 'name' => 'Teste 1', 'grading' => $grading(2, 'attempts')],
-            ['courseid' => 2, 'modname' => 'assign', 'name' => 'Grupo', 'grading' => $grading(1, 'groups')],
-            ['courseid' => 3, 'modname' => 'none', 'name' => '', 'grading' => $grading(0)],
-        ];
-        $this->assertSame([
-            1 => ['TPC 1: 3', 'Teste 1: 2'],
-            2 => ['Grupo: 1 groups'],
-        ], assessment_report::pending_by_course($rows));
     }
 }

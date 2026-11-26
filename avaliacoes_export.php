@@ -39,50 +39,15 @@ $recursive = optional_param('descendants', false, PARAM_BOOL);
 $status = optional_param('status', 'attention', PARAM_ALPHA);
 $type = optional_param('type', 'all', PARAM_ALPHA);
 $query = optional_param('q', '', PARAM_TEXT);
-$mode = optional_param('mode', 'full', PARAM_ALPHA) === 'simple' ? 'simple' : 'full';
 \core\session\manager::write_close();
 $report = assessment_report::get($period, $category, $course, $recursive);
 $rows = assessment_report::select($report, $status, $type, $query);
 audit::export('assessments', 'avaliacoes_export.php');
 
-$suffix = $mode === 'simple' ? '_Simple_' : '_';
-$workbook = new MoodleExcelWorkbook('Learning_Analytics_Assessments' . $suffix . date('Ymd'));
+$workbook = new MoodleExcelWorkbook('Learning_Analytics_Assessments_' . date('Ymd'));
 $sheet = $workbook->add_worksheet(get_string('nav_avaliacoes_l', 'local_mulima_analytics'));
 $heading = $workbook->add_format(['bold' => 1, 'bg_color' => '#334155', 'color' => 'white', 'text_wrap' => true]);
 $cell = $workbook->add_format(['text_wrap' => true, 'v_align' => 'top']);
-
-if ($mode === 'simple') {
-    // One row per assessment, plus every assessment of the course that still has pending grading.
-    $pendingbycourse = assessment_report::pending_by_course($report['rows']);
-    $columns = ['disciplina', 'categoria', 'assessment_name', 'tipo', 'assessment_findings',
-        'assessment_teachers', 'assessment_pending_list'];
-    $widths = [6, 36, 24, 40, 18, 60, 40, 48];
-    foreach ($widths as $column => $width) {
-        $sheet->set_column($column, $column, $width);
-    }
-    $sheet->write_string(0, 0, '#', $heading);
-    foreach ($columns as $index => $key) {
-        $sheet->write_string(0, $index + 1, get_string($key, 'local_mulima_analytics'), $heading);
-    }
-    $index = 0;
-    foreach ($rows as $row) {
-        $index++;
-        $teachers = $report['teachers'][$row['courseid']] ?? [];
-        $names = implode('; ', array_column($teachers, 'name'));
-        $values = [$row['coursename'], $row['categoryname'], $row['name'],
-            get_string('assessment_type_' . $row['modname'], 'local_mulima_analytics'),
-            assessment_report::findings($row),
-            $names ?: get_string('assessment_no_teacher', 'local_mulima_analytics'),
-            implode("\n", $pendingbycourse[$row['courseid']] ?? [])];
-        $sheet->write_number($index, 0, $index, $cell);
-        foreach ($values as $column => $value) {
-            $sheet->write_string($index, $column + 1, $value, $cell);
-        }
-    }
-    $workbook->close();
-    exit;
-}
-
 $sheet->set_column(0, 0, 6);
 $sheet->set_column(1, 3, 36);
 $sheet->set_column(4, 5, 18);

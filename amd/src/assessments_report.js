@@ -1037,9 +1037,9 @@ export const init = function(config) {
         byId('as_next').disabled = page >= pages - 1;
         byId('as_notices').disabled = !groupedNotices().length;
         byId('as_emails').disabled = !emails().length;
-        document.querySelectorAll('#as_export, #as_export_simple').forEach(function(button) {
-            button.disabled = !filtered.length;
-        });
+        if (byId('as_export')) {
+            byId('as_export').disabled = !filtered.length;
+        }
         document.querySelectorAll('#as_stats [data-status]').forEach(function(button) {
             button.setAttribute('aria-pressed', String(button.dataset.status === choice.status));
         });
@@ -1063,9 +1063,9 @@ export const init = function(config) {
         show('as_empty', false);
         byId('as_body').replaceChildren();
         byId('as_emails').disabled = true;
-        document.querySelectorAll('#as_export, #as_export_simple').forEach(function(button) {
-            button.disabled = true;
-        });
+        if (byId('as_export')) {
+            byId('as_export').disabled = true;
+        }
     }
 
     /**
@@ -1141,14 +1141,13 @@ export const init = function(config) {
             render(true);
         });
     });
-    document.querySelectorAll('#as_export, #as_export_simple').forEach(function(button) {
-        button.addEventListener('click', function() {
+    if (byId('as_export')) {
+        byId('as_export').addEventListener('click', function() {
             if (!report || !filtered.length) {
                 return;
             }
             var params = Object.assign({}, filters.scope(), selection(), {
                 sesskey: SK,
-                mode: button.dataset.mode,
             });
 
             var url = new URL(XLS, window.location.href);
@@ -1157,7 +1156,7 @@ export const init = function(config) {
             });
             window.open(url.toString(), '_blank', 'noopener');
         });
-    });
+    }
     filters = Filters.create({
         url: AX,
         transport: Repository.request,
