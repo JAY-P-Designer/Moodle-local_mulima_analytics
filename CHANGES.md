@@ -1,5 +1,16 @@
 # Changes
 
+## 1.4.1
+
+Security and review fixes.
+
+- Institution logos are decoded and re-encoded on upload and stored as `logo.png` or `logo.jpg`, so the file
+  name sent by the browser and any data appended to the image are discarded. The logo file areas serve only
+  PNG and JPEG files, which also covers logos stored by earlier releases.
+- All Mustache templates carry the full Moodle boilerplate.
+- The `videoid` and `token` columns no longer declare an empty default; existing sites are updated by the
+  upgrade step.
+
 ## 1.4.0
 
 Plugin review remediation. No report calculation, permission model or stored data format changes.

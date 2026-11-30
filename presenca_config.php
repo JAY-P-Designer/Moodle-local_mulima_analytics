@@ -106,14 +106,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && optional_param('settingssection', '
         if (!$imageinfo || !in_array($imageinfo['mime'] ?? '', $allowedmimes, true)) {
             throw new moodle_exception('logo_invalid', 'local_mulima_analytics');
         }
+        // Re-encode the image and store it under a server-chosen name, so neither the browser's file name
+        // nor any data appended to the image can make the file be served as anything but PNG or JPEG.
+        $logo = \local_mulima_analytics\local\logo::encode($upload['tmp_name'], $imageinfo['mime']);
+        if ($logo === null) {
+            throw new moodle_exception('logo_invalid', 'local_mulima_analytics');
+        }
         $fs->delete_area_files($ctx->id, 'local_mulima_analytics', 'logo_pdf');
         $info = [
             'contextid' => $ctx->id, 'component' => 'local_mulima_analytics',
             'filearea' => 'logo_pdf', 'itemid' => 0, 'filepath' => '/',
-            'filename' => clean_filename($upload['name']),
+            'filename' => $logo['filename'],
             'userid' => (int)$USER->id,
         ];
-        $fs->create_file_from_pathname($info, $upload['tmp_name']);
+        $fs->create_file_from_string($info, $logo['content']);
     }
 
     redirect($configurl, get_string('cfg_saved_msg', 'local_mulima_analytics'), null, \core\output\notification::NOTIFY_SUCCESS);

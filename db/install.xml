@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
-<XMLDB PATH="local/mulima_analytics/db" VERSION="20261028" COMMENT="Learning Analytics playback sessions">
+<XMLDB PATH="local/mulima_analytics/db" VERSION="20261130" COMMENT="Learning Analytics playback sessions">
   <TABLES>
     <TABLE NAME="local_mulima_analytics_video" COMMENT="Reported foreground playback seconds per browser session">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" DEFAULT="0" />
         <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" DEFAULT="0" />
-        <FIELD NAME="videoid" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" DEFAULT="" />
-        <FIELD NAME="token" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" DEFAULT="" />
+        <FIELD NAME="videoid" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" />
+        <FIELD NAME="token" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false" />
         <FIELD NAME="seconds" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" DEFAULT="0" />
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" DEFAULT="0" />
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" DEFAULT="0" />

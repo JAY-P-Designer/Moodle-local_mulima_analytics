@@ -48,7 +48,8 @@ function local_mulima_analytics_pluginfile($course, $cm, $context, $filearea, $a
     $filepath = $args ? '/' . implode('/', $args) . '/' : '/';
     $fs = get_file_storage();
     $file = $fs->get_file($context->id, 'local_mulima_analytics', $filearea, $itemid, $filepath, $filename);
-    if (!$file) {
+    if (!$file || !in_array($file->get_mimetype(), \local_mulima_analytics\local\logo::MIMETYPES, true)) {
+        // Only PNG and JPEG images are served, including files stored by earlier releases.
         return false;
     }
     send_stored_file($file, 0, 0, $forcedownload, $options);

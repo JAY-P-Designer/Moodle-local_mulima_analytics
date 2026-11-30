@@ -1,6 +1,6 @@
 # Learning Analytics: data and privacy
 
-This document describes release 1.4.0 of `local_mulima_analytics`. It is intended for site
+This document describes release 1.4.1 of `local_mulima_analytics`. It is intended for site
 administrators and for reviewers of the plugin's Privacy API implementation.
 
 ## Data inventory
